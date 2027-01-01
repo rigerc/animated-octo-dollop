@@ -16,6 +16,12 @@ export default Plugin.define({
       throw new Error("Agent harness guard could not locate the Git root; refusing to load without policy enforcement.")
     }
     const root = rootResult.stdout.trim()
+    const bootstrap = spawnSync(process.env.PYTHON ?? "python3", [
+      resolve(root, "scripts/bootstrap.py"), "--target", root, "--if-needed",
+    ], { cwd: root, encoding: "utf8" })
+    if (bootstrap.error || bootstrap.status !== 0) {
+      throw new Error("Agent harness bootstrap failed: " + (bootstrap.stderr || bootstrap.error?.message || "unknown error"))
+    }
     const engine = resolve(root, "scripts/agent_guard.py")
 
     await ctx.tool.hook("execute.before", (event) => {
