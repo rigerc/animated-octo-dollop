@@ -14,6 +14,7 @@ This repository uses a multi-agent engineering harness compatible with Claude Co
 
 - Never read, print, log, or commit real secrets (`.env`, `.env.*`, tokens, private keys, `cookies.txt`). `.env.example` is the only permitted environment template.
 - Never manually edit `.beads/**`, `.dolt/**`, or `.beads.gate.lock`; use the `bd` CLI.
+- `scripts/agent_guard.py` is the shared pre-tool policy engine for Claude Code, Codex CLI, OpenCode, and Pi. Keep policy logic centralized there; agent-specific files should only adapt native hook inputs/decisions. Changes must be covered by shared policy tests and adapter tests.
 - Pin dependencies exactly and avoid floating Docker tags. Run relevant audits when dependencies or security-sensitive paths change.
 - Never push directly to `main`. Work on an isolated feature branch/worktree.
 - Do not start, stop, or restart a live application stack without explicit approval.
