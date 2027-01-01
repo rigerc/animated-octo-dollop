@@ -29,6 +29,7 @@ test-results/
 screenshots/
 
 # Worktrees & local agent state
+.agent-harness.json
 .worktrees/
 .claude/settings.local.json
 .claude/worktrees/
