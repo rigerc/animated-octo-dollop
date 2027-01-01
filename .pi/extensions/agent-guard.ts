@@ -28,7 +28,9 @@ export default function agentGuard(pi: ExtensionAPI) {
       resolve(repositoryRoot, "scripts/beads_startup.py"),
       "--root", repositoryRoot,
     ], { cwd: repositoryRoot, encoding: "utf8" })
-    beadsContext = beads.stdout.trim() || beads.stderr.trim()
+    beadsContext = beads.error || beads.status !== 0
+      ? "Beads startup detection failed. Tell the user the Beads state could not be determined; do not run bd init until the existing workspace has been diagnosed. " + (beads.stderr || beads.error?.message || "")
+      : beads.stdout.trim() || beads.stderr.trim()
     if (beadsContext && ctx.hasUI) {
       ctx.ui.notify(beadsContext, "warning")
     }
@@ -37,7 +39,8 @@ export default function agentGuard(pi: ExtensionAPI) {
   pi.on("before_agent_start", (event) => {
     if (beadsContext) {
       event.systemPromptOptions.appendSystemPrompt +=
-        "\n\nBeads task context (shared across local Git worktrees):\n" + beadsContext
+        "\n\nBeads startup status and required agent behavior:\n" + beadsContext +
+        "\nTreat this status as authoritative. If initialization is recommended, proactively tell the user and offer to execute the exact bd init command. Execute only after explicit user approval, from the primary checkout. Never initialize automatically."
     }
   })
 
