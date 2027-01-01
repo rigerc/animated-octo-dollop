@@ -21,29 +21,26 @@ VALID_PRESETS = ("minimal", "fastapi-react-postgres")
 
 CORE_PATHS = (
     "AGENTS.md",
+    "CLAUDE.md",
     ".gitignore",
     ".pre-commit-config.yaml",
     "Makefile",
     "opencode.json",
     ".codex",
     ".opencode",
-    ".agents/hooks.json",
-    ".agents/hooks/policy.json",
-    ".agents/hooks/session_start_beads.py",
-    ".agents/hooks/pre_tool_guard.py",
-    ".agents/hooks/tests/test_hooks.py",
+    ".claude",
     ".agents/agents",
     ".agents/skills",
     ".github/pull_request_template.md",
     "githooks/post-merge",
+    "scripts/claude_code_guard.py",
     "scripts/post_merge_beads.py",
     "scripts/guard_node_modules.py",
 )
 
 EXECUTABLE_REL_PATHS = frozenset(
     {
-        ".agents/hooks/session_start_beads.py",
-        ".agents/hooks/pre_tool_guard.py",
+        "scripts/claude_code_guard.py",
         "githooks/post-merge",
         "scripts/post_merge_beads.py",
         "scripts/guard_node_modules.py",
