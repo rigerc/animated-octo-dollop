@@ -12,6 +12,7 @@ import json
 import re
 import shutil
 import stat
+import subprocess
 from pathlib import Path
 
 STARTER_ROOT = Path(__file__).resolve().parents[1]
@@ -107,6 +108,24 @@ def _write_marker(target: Path, project_name: str, bead_prefix: str) -> None:
     )
 
 
+def install_git_hooks(target: Path) -> bool:
+    """Activate the checked-in hooks for this repository; return whether installed."""
+    hooks_dir = target / "githooks"
+    if not (hooks_dir / "post-merge").is_file():
+        return False
+    result = subprocess.run(
+        ["git", "-C", str(target), "rev-parse", "--show-toplevel"],
+        capture_output=True, text=True, check=False,
+    )
+    if result.returncode != 0:
+        return False
+    subprocess.run(
+        ["git", "-C", str(target), "config", "--local", "core.hooksPath", "githooks"],
+        check=True,
+    )
+    return True
+
+
 def bootstrap_project(*, target: Path, project_name: str | None = None,
                       bead_prefix: str | None = None, force: bool = False,
                       if_needed: bool = False,
@@ -127,6 +146,7 @@ def bootstrap_project(*, target: Path, project_name: str | None = None,
                     "The harness marker exists, but required project assets are missing: "
                     + ", ".join(missing)
                 )
+        install_git_hooks(target_root)
         return [], []
 
     copied: list[str] = []
@@ -154,6 +174,7 @@ def bootstrap_project(*, target: Path, project_name: str | None = None,
 
     _write_marker(target_root, resolved_name, resolved_prefix)
     copied.append(HARNESS_MARKER)
+    install_git_hooks(target_root)
     return copied, skipped
 
 
@@ -179,6 +200,8 @@ def main() -> int:
         return 0
     print(f"Agent harness ready for '{args.project_name or args.target.resolve().name}'")
     print(f"  Written: {len(copied)} file(s)")
+    if (args.target.resolve() / "githooks" / "post-merge").is_file():
+        print("  Git hooks active (core.hooksPath=githooks)")
     if skipped:
         print(f"  Preserved existing: {len(skipped)} file(s)")
     return 0
