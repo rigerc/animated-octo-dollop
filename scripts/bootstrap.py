@@ -2,10 +2,10 @@
 """Bootstrap a new or existing project with agent-harness-starter.
 
 Supports:
-- `minimal` preset: multi-agent harness only (Antigravity, Codex CLI, OpenCode,
+- `minimal` preset: multi-agent harness only (Claude Code, Codex CLI, OpenCode,
   Beads post-merge checker, worktree guard, PR template, pre-commit).
 - `fastapi-react-postgres` preset: full harness plus domain AGENTS.md files,
-  Antigravity glob rules, and FastAPI/OpenAPI/Postgres/React/Docker skeletons.
+  shared domain rules, and FastAPI/OpenAPI/Postgres/React/Docker skeletons.
 """
 from __future__ import annotations
 
