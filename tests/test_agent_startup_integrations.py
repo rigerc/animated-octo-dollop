@@ -14,7 +14,7 @@ class TestStartupIntegrations(unittest.TestCase):
         commands = [hook["command"] for hook in config["hooks"]["SessionStart"][0]["hooks"]]
         self.assertTrue(any('[ -d .impeccable ]' in command for command in commands))
         self.assertTrue(any('npx -y impeccable@latest check' in command for command in commands))
-        self.assertTrue(any('install --scope=project -y' in command for command in commands))
+        self.assertTrue(any('install --scope=project --providers=pi,opencode,codex,claude -y' in command for command in commands))
 
     def test_codex_session_start_checks_impeccable_directory(self):
         config = json.loads((ROOT / ".codex/hooks.json").read_text())
@@ -26,7 +26,7 @@ class TestStartupIntegrations(unittest.TestCase):
         source = (ROOT / ".opencode/plugins/agent-guard.ts").read_text()
         self.assertIn('existsSync(resolve(root, ".impeccable"))', source)
         self.assertIn('["-y", "impeccable@latest", "check"]', source)
-        self.assertIn('install --scope=project -y', source)
+        self.assertIn('install --scope=project --providers=pi,opencode,codex,claude -y', source)
 
     def test_pi_uses_directory_detection_and_cli_check(self):
         source = (ROOT / ".pi/extensions/agent-guard.ts").read_text()
