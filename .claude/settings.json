@@ -15,8 +15,8 @@
           },
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/impeccable_tooling.py\" --status",
-            "timeout": 10
+            "command": "if [ -d .impeccable ]; then npx -y impeccable@latest check; else printf \\"%s\n\\" \\"Impeccable is not detected. For UI work, suggest: npx -y impeccable@latest install --scope=project -y (run only after user approval).\\"; fi",
+            "timeout": 30
           }
         ]
       }
