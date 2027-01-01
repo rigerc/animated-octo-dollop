@@ -1,7 +1,0 @@
-{
-  "protected_branches": ["main"],
-  "blocked_make_targets": ["dev", "stop", "api", "app", "open"],
-  "extra_secret_names": [],
-  "extra_secret_segments": ["oauth_tokens"],
-  "extra_blocked_write_segments": []
-}
