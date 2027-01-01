@@ -39,7 +39,7 @@ class TestSharedAgentGuard(unittest.TestCase):
         self.assertFalse(run_engine("bash", {"command": "echo bad > .beads/issues.json"})["allowed"])
 
     def test_apply_patch_paths_are_checked(self):
-        patch = "*** Begin Patch\\n*** Update File: .beads/issues.json\\n@@\\n-old\\n+new\\n*** End Patch"
+        patch = "*** Begin Patch\n*** Update File: .beads/issues.json\n@@\n-old\n+new\n*** End Patch"
         self.assertFalse(run_engine("apply_patch", {"command": patch})["allowed"])
 
     def test_main_push_allowed_but_bare_push_and_live_service_operations_blocked(self):
