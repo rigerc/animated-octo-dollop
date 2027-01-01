@@ -34,7 +34,6 @@ def setup_worktree(
     runner: Callable[..., subprocess.CompletedProcess[str]] = subprocess.run,
 ) -> int:
     root = root.resolve(strict=True)
-    guard_script = Path(__file__).resolve().with_name("guard_node_modules.py")
     projects = find_locked_npm_projects(root)
     if not projects:
         print("T3 Code worktree setup: no package-lock.json found; no dependency install needed.")
