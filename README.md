@@ -38,7 +38,9 @@ python3 scripts/bootstrap.py \
 make hooks
 ```
 
-4. Open the repository as a T3 Code project. New threads default to **New worktree**; T3 Code creates the branch and checkout. Its worktree-create script runs `scripts/t3_worktree_setup.py`, which runs `npm ci` only in directories containing both `package.json` and a committed `package-lock.json`. Configure the branch prefix (recommended: `t3/`) and cleanup policy in T3 Code → Settings → Worktrees.\n\n5. Verify the harness and tests:
+4. Open the repository as a T3 Code project. New threads default to **New worktree**; T3 Code creates the branch and checkout. Its worktree-create script runs `scripts/t3_worktree_setup.py`, which runs `npm ci` only in directories containing both `package.json` and a committed `package-lock.json`. Configure the branch prefix (recommended: `t3/`) and cleanup policy in T3 Code → Settings → Worktrees.
+
+5. Verify the harness and tests:
 
 ```bash
 make check
@@ -69,7 +71,15 @@ Available presets:
 5. **Supply-Chain Discipline:** enforces exact dependency pins (`==` + `constraints.txt`, `--save-exact` + `npm ci`, no `:latest` Docker tags) and vulnerability audits (`pip-audit`, `npm audit`).
 6. **Post-Merge Beads Verification:** `githooks/post-merge` and `make beads-check` inspect merged commits/PRs and print a verification checklist without auto-closing unverified tasks.
 
-## T3 Code Worktree Behavior\n\n- `t3.json` sets `defaultThreadEnvMode` to `worktree` for repository-wide defaults. Users can still override the workspace choice in T3 Code settings.\n- T3 Code manages the worktree directory and branch prefix. Set the preferred `t3/` branch prefix in **Settings → Worktrees**; do not hardcode a path or branch prefix in scripts.\n- Worktrees isolate Git files and branches only. They do not isolate ports, databases, Docker resources, or external services.\n- The setup script is deliberately lockfile-driven: it skips projects without `package-lock.json`, validates each `node_modules` target, then runs `npm ci`.\n- T3 Code cleanup is configured in **Settings → Worktrees → Cleanup**. Preserve worktrees with uncommitted changes.\n\n## Testing the Starter Repository
+## T3 Code Worktree Behavior
+
+- `t3.json` sets `defaultThreadEnvMode` to `worktree` for repository-wide defaults. Users can still override the workspace choice in T3 Code settings.
+- T3 Code manages the worktree directory and branch prefix. Set the preferred `t3/` branch prefix in **Settings → Worktrees**; do not hardcode a path or branch prefix in scripts.
+- Worktrees isolate Git files and branches only. They do not isolate ports, databases, Docker resources, or external services.
+- The setup script is deliberately lockfile-driven: it skips projects without `package-lock.json`, validates each `node_modules` target, then runs `npm ci`.
+- T3 Code cleanup is configured in **Settings → Worktrees → Cleanup**. Preserve worktrees with uncommitted changes.
+
+## Testing the Starter Repository
 
 ```bash
 make check
