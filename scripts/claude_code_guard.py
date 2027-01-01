@@ -6,12 +6,10 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from agent_guard import evaluate  # noqa: E402
-
-
 def main() -> int:
     try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from agent_guard import evaluate
         event = json.load(sys.stdin)
         tool = str(event.get("tool_name", ""))
         args = event.get("tool_input") or {}
