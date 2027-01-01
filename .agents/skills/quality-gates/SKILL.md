@@ -15,7 +15,7 @@ Inspect what changed first (`git status --short && git diff --name-only`), then 
 
 | Changed Area | Required Verification |
 | :----------- | :-------------------- |
-| Harness, hooks, scripts (`.agents/`, `scripts/`, `tests/`) | `make check` (`test-hooks` + `test-scripts` + `hygiene`) |
+| Harness, hooks, scripts (`.agents/`, `scripts/`, `tests/`) | `make check` (`test-agent-guards` + `test-scripts` + `hygiene`) |
 | Backend (`api/**`, `scripts/**`) | `python3 api/scripts/run_tests.py` (or project `make test`) |
 | API routes / Pydantic models | `python3 api/scripts/export_openapi.py` + OpenAPI contract test (`test_openapi_contract.py`) |
 | Frontend (`web/**`) | `cd web && npm run typecheck && npm run build && npm run test:e2e` |

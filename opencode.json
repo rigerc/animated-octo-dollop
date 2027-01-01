@@ -15,8 +15,6 @@
     { "action": "edit", "resource": ".dolt/**", "effect": "deny" },
     { "action": "edit", "resource": ".beads.gate.lock", "effect": "deny" },
     { "action": "shell", "resource": "git push *", "effect": "allow" },
-    { "action": "shell", "resource": "git push origin main", "effect": "deny" },
-    { "action": "shell", "resource": "git push origin main *", "effect": "deny" },
     { "action": "shell", "resource": "make dev", "effect": "deny" },
     { "action": "shell", "resource": "make stop", "effect": "deny" },
     { "action": "shell", "resource": "make api", "effect": "deny" },
