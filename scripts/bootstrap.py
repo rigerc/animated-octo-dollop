@@ -25,7 +25,7 @@ CORE_PATHS = (
     ".github/pull_request_template.md", "githooks/post-merge",
     "scripts/claude_code_guard.py", "scripts/agent_guard.py",
     "scripts/codex_pre_tool_use.py", "scripts/t3_worktree_setup.py",
-    "scripts/post_merge_beads.py", "scripts/guard_node_modules.py",
+    "scripts/post_merge_beads.py", "scripts/beads_startup.py", "scripts/guard_node_modules.py",
     "scripts/bootstrap.py",
 )
 
