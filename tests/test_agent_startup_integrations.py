@@ -32,7 +32,7 @@ class TestStartupIntegrations(unittest.TestCase):
         source = (ROOT / ".pi/extensions/agent-guard.ts").read_text()
         self.assertIn('existsSync(resolve(repositoryRoot, ".impeccable"))', source)
         self.assertIn('["-y", "impeccable@latest", "check"]', source)
-        self.assertIn('install --scope=project -y', source)
+        self.assertIn('install --scope=project --providers=pi,opencode,codex,claude -y', source)
 
     def test_shared_instructions_cover_approval_and_no_custom_skill(self):
         agents = (ROOT / "AGENTS.md").read_text()
