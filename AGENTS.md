@@ -2,7 +2,7 @@
 
 ## 1. Mission & Core Engineering Invariants
 
-This repository uses a multi-agent engineering harness (compatible with **Claude Code**, **Codex CLI**, **OpenCode**, and **Beads**). Replace this overview with your project's mission after running `scripts/bootstrap.py`.
+This repository uses a multi-agent engineering harness (compatible with **Claude Code**, **Codex CLI**, **OpenCode**, **T3 Code**, and **Beads**). Replace this overview with your project's mission after running `scripts/bootstrap.py`.
 
 Hard invariants:
 
@@ -26,12 +26,13 @@ Place area-specific rules in directory-level `AGENTS.md` files (loaded automatic
 
 ## 4. Branching, Worktrees & Runtime Safety
 
-- Create feature branches from `main` with prefix `codex/` in an isolated worktree under `.worktrees/` (see `.agents/skills/feature-worktree/SKILL.md`):
-  `git worktree add -b codex/<slug> .worktrees/<slug> main`
-- Parallel work rule: keep at most two implementation Beads `in_progress` globally, each in its own branch/worktree with verified non-overlapping file and contract scope.
-- Editing project files inside `.worktrees/**` is expected. Never push directly to `main`, and never commit or push without explicit user or orchestrator authority.
-- **Database isolation in worktrees:** automated tests should run without touching any shared live database volume. Never run migrations or test writes from a worktree against the live instance's database; if real DB testing is required, use a separate ephemeral container/database and destroy it afterward.
-- Do not start, stop, or restart a live running application stack (`docker compose up/down/stop/restart`, `make dev/stop`, dev servers) without explicit approval; read-only inspection, `docker compose build`, and automated tests are allowed.
+- **T3 Code first:** for implementation tasks launched in T3 Code, select **New worktree** before the first prompt and let T3 Code create/manage the branch and directory. The repository's `t3.json` sets `defaultThreadEnvMode: "worktree"`; T3 Code's worktree path and branch prefix are configured in its Worktrees settings.
+- Never run `git worktree add`, `git switch`, or `git checkout` to create/switch branches inside a T3-managed worktree. Do not assume T3-managed worktrees live under `.worktrees/`.
+- Outside T3 Code, use the manual Git fallback in `.agents/skills/feature-worktree/SKILL.md`. Keep parallel implementation scopes non-overlapping.
+- Editing project files inside any assigned worktree is expected. Never push directly to `main`, and never commit or push without explicit user or orchestrator authority.
+- **Isolation boundary:** Git worktrees isolate files and branches, not databases, ports, Docker names, or other shared services. Automated tests must not write to shared live database volumes; use mocks or a separate ephemeral database.
+- Never share `node_modules` across worktrees. Use `scripts/guard_node_modules.py`; T3 Code runs `scripts/t3_worktree_setup.py` on worktree creation to install npm dependencies only when a committed lockfile exists.
+- Do not start, stop, or restart a live running application stack (`docker compose up/down/stop/restart`, `make dev/stop`, dev servers) without explicit approval.
 - Never manually edit `.beads/**` or `.dolt/**` — use the `bd` CLI exclusively.
 
 ## 5. Review, PR Threads & Quality Gates
@@ -49,13 +50,13 @@ This project uses **bd (beads)** for durable task tracking. Run `bd prime` when 
 ### Quick Reference
 
 ```bash
-bd ready                                # Find available work
-bd show <id>                            # View issue details and acceptance criteria
-bd update <id> --claim                  # Claim work before coding
-bd update <id> --notes "PR/verification" # Record progress, verification, or PR URL
-bd dep add <dependent> <blocker>        # Link native blocking dependency
-bd close <id> --reason "Verified in PR" # Close completed, verified work
-bd prime                                # Refresh Beads context
+bd ready
+bd show <id>
+bd update <id> --claim
+bd update <id> --notes "PR/verification"
+bd dep add <dependent> <blocker>
+bd close <id> --reason "Verified in PR"
+bd prime
 ```
 
 ### Rules
@@ -70,10 +71,7 @@ Conservative profile is the default (subordinate to explicit user/orchestrator i
 
 1. **Before coding:** check or create the issue (`bd show <id>` / `bd create`) and claim it (`bd update <id> --claim`).
 2. **During work:** keep scope bounded; file follow-ups via `bd create` and link blockers via `bd dep add`.
-3. **Before PR / handoff:**
-   - Run all applicable quality gates (`.agents/skills/quality-gates/SKILL.md`).
-   - Verify acceptance criteria against `bd show <id>` and record verification evidence / PR link via `bd update <id> --notes "..."`.
-   - Leave PR-backed issues open/in-review until verified merge, or close verified completed work via `bd close <id> --reason "..."` per active workflow. Never close unverified work and never leave merged work open.
-4. **Post-merge on `main`:** run `make beads-check` (or rely on `githooks/post-merge` enabled via `make hooks`), verify each referenced Bead with `bd show <id>`, close only after verification, and refresh `bd ready`.
+3. **Before PR / handoff:** run all applicable quality gates, verify acceptance criteria, and record verification evidence / PR link via `bd update <id> --notes "..."`.
+4. **Post-merge on `main`:** run `make beads-check`, verify each referenced Bead, close only after verification, and refresh `bd ready`.
 5. **Git & sync policy:** do **not** run `git commit`, `git push`, or `bd dolt push` unless explicitly authorized by the user or active orchestrator profile.
 <!-- END BEADS INTEGRATION -->
