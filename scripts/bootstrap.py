@@ -30,11 +30,14 @@ CORE_PATHS = (
     ".codex",
     ".opencode",
     ".claude",
+    ".pi",
     ".agents/agents",
     ".agents/skills",
     ".github/pull_request_template.md",
     "githooks/post-merge",
     "scripts/claude_code_guard.py",
+    "scripts/agent_guard.py",
+    "scripts/codex_pre_tool_use.py",
     "scripts/t3_worktree_setup.py",
     "scripts/post_merge_beads.py",
     "scripts/guard_node_modules.py",
@@ -43,6 +46,8 @@ CORE_PATHS = (
 EXECUTABLE_REL_PATHS = frozenset(
     {
         "scripts/claude_code_guard.py",
+        "scripts/agent_guard.py",
+        "scripts/codex_pre_tool_use.py",
         "scripts/t3_worktree_setup.py",
         "githooks/post-merge",
         "scripts/post_merge_beads.py",
