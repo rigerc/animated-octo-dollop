@@ -79,6 +79,16 @@ Available presets:
 - The setup script first verifies it is inside a linked Git worktree (so it does not install into the main checkout), then skips projects without `package-lock.json`, validates each `node_modules` target, and runs `npm ci`.
 - T3 Code cleanup is configured in **Settings → Worktrees → Cleanup**. Preserve worktrees with uncommitted changes.
 
+## Beads Across Git Worktrees
+
+Beads issue tracking is shared separately from Git branches. Linked worktrees in the same repository normally discover the primary repository's shared `.beads` workspace, so local T3 Code threads see the same issues and dependencies. Issue data is stored in Dolt rather than committed to each feature branch; no Beads sync branch is needed for ordinary local worktrees.
+
+- Initialize once from the primary repository with `bd init` if Beads has not been initialized. Then run normal `bd` commands from any linked worktree.
+- Do not run `bd init` in every worktree or create a separate `.beads` database per thread by default.
+- `BEADS_DIR`, a worktree `.beads/redirect`, or a worktree-local `.beads` database with its own metadata can intentionally override shared-workspace discovery. Inspect before changing or deleting unexpected `.beads` data.
+- Local worktrees do not need `bd dolt pull` / `bd dolt push` just because another worktree exists. Use those commands for configured synchronization between separate clones or machines. For true multi-writer workflows, synchronize frequently and coordinate issue ownership.
+- For discovery order, separate-workspace configuration, and troubleshooting, see the [Beads Git Worktrees Guide](https://beads.gascity.com/reference/worktrees).
+
 ## Testing the Starter Repository
 
 ```bash
