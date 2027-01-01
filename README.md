@@ -1,6 +1,6 @@
 # agent-harness-starter
 
-A production-ready, multi-agent starter harness for building software with **Claude Code**, **Codex CLI**, **OpenCode**, **Beads (`bd`)**, and local **Software Factory** workflows.
+A production-ready, multi-agent starter harness for building software with **Claude Code**, **Codex CLI**, **OpenCode**, **T3 Code**, **Beads (`bd`)**, and local **Software Factory** workflows.
 
 Designed to work both as a **GitHub Template Repository** for brand-new apps and as a **drop-in overlay** (`scripts/bootstrap.py`) for existing repositories.
 
@@ -77,7 +77,7 @@ make check
 
 This runs:
 - Claude Code guard tests (`tests/test_claude_code_guard.py`)
-- Script unit tests (`tests/test_post_merge_beads.py`, `tests/test_guard_node_modules.py`, `tests/test_bootstrap.py`)
+- Script unit tests (`tests/test_post_merge_beads.py`, `tests/test_guard_node_modules.py`, `tests/test_bootstrap.py`, `tests/test_t3_worktree_setup.py`)
 - Public-safety hygiene & schema validation (`scripts/check_public_hygiene.py`)
 
 ## License
