@@ -21,8 +21,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run Claude Code guard tests
+      - name: Run Claude Code adapter tests
         run: python3 -m unittest discover -s tests -p 'test_claude_code_guard.py' -v
+
+      - name: Run shared multi-agent policy and adapter tests
+        run: python3 -m unittest discover -s tests -p 'test_agent_guard.py' -v
 
       - name: Run starter script unit tests
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
