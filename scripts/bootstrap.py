@@ -25,6 +25,7 @@ CORE_PATHS = (
     ".gitignore",
     ".pre-commit-config.yaml",
     "Makefile",
+    "t3.json",
     "opencode.json",
     ".codex",
     ".opencode",
@@ -34,6 +35,7 @@ CORE_PATHS = (
     ".github/pull_request_template.md",
     "githooks/post-merge",
     "scripts/claude_code_guard.py",
+    "scripts/t3_worktree_setup.py",
     "scripts/post_merge_beads.py",
     "scripts/guard_node_modules.py",
 )
@@ -41,6 +43,7 @@ CORE_PATHS = (
 EXECUTABLE_REL_PATHS = frozenset(
     {
         "scripts/claude_code_guard.py",
+        "scripts/t3_worktree_setup.py",
         "githooks/post-merge",
         "scripts/post_merge_beads.py",
         "scripts/guard_node_modules.py",
@@ -235,6 +238,7 @@ def main() -> int:
     print("  make hooks")
     print(f"  bd init --prefix {prefix}")
     print("  make test-claude-guard")
+    print("  T3 Code: open this repo as a project; new threads default to isolated worktrees")
     return 0
 
 
