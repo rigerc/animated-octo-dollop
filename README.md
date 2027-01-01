@@ -71,7 +71,7 @@ See [Impeccable installation](https://impeccable.style/tutorials/getting-started
 
 1. Protect secrets such as `.env`, private keys, and token files while allowing example templates.
 2. Route Beads/Dolt mutations through the `bd` CLI; do not edit their data directories directly.
-3. Protect branches and worktree boundaries, including T3-managed worktrees.
+3. Protect worktree boundaries, including T3-managed worktrees. The shared agent guard permits explicit pushes to `main`; GitHub branch protection and required reviews remain the authoritative controls.
 4. Prevent accidental start, stop, or restart of a live application stack.
 5. Enforce exact dependency pins and vulnerability audits.
 6. Fail closed if a native adapter cannot locate or evaluate the shared policy engine.
