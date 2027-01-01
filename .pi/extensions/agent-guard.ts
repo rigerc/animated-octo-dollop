@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process"
 import { resolve } from "node:path"
+import { existsSync } from "node:fs"
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent"
 
 type GuardResult = { allowed: boolean; reason?: string }
@@ -31,12 +32,16 @@ export default function agentGuard(pi: ExtensionAPI) {
     const beadsContext = beads.error || beads.status !== 0
       ? "Beads startup detection failed. Tell the user the Beads state could not be determined; do not run bd init until the existing workspace has been diagnosed. " + (beads.stderr || beads.error?.message || "")
       : beads.stdout.trim() || beads.stderr.trim()
-    const impeccable = spawnSync(process.env.PYTHON ?? "python3", [
-      resolve(repositoryRoot, "scripts/impeccable_tooling.py"), "--status",
-    ], { cwd: repositoryRoot, encoding: "utf8" })
-    const designContext = impeccable.error || impeccable.status !== 0
-      ? "Impeccable status check failed; do not assume it is installed. " + (impeccable.stderr || impeccable.error?.message || "")
-      : impeccable.stdout.trim() || impeccable.stderr.trim()
+    const impeccableInstalled = existsSync(resolve(repositoryRoot, ".impeccable"))
+    let designContext: string
+    if (impeccableInstalled) {
+      const check = spawnSync("npx", ["-y", "impeccable@latest", "check"], { cwd: repositoryRoot, encoding: "utf8" })
+      designContext = check.error || check.status !== 0
+        ? "Impeccable update check failed; inspect the CLI output before retrying. " + (check.stderr || check.error?.message || "")
+        : check.stdout.trim() || "Impeccable is installed and up to date."
+    } else {
+      designContext = "Impeccable is not detected (.impeccable/ is absent). For UI work, suggest `npx -y impeccable@latest install --scope=project -y`; run only after explicit user approval."
+    }
     startupContext = [beadsContext, designContext].filter(Boolean).join("\n\n")
     if (startupContext && ctx.hasUI) ctx.ui.notify(startupContext, "warning")
   })
