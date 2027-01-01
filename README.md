@@ -10,10 +10,11 @@ Designed to work both as a **GitHub Template Repository** for brand-new apps and
 | :---- | :---- | :------ |
 | **Root & Domain Instructions** | `AGENTS.md`, `CLAUDE.md`, `presets/*/AGENTS.md`, `.agents/rules/*.md` | Slim root invariants + directory-scoped `AGENTS.md` attached via directory-scoped rules referenced by Claude Code and other agents (zero text duplication). |
 | **Claude Code Hooks** | `.claude/settings.json`, `scripts/claude_code_guard.py` | `SessionStart` (`bd prime`) and `PreToolUse` guardrails (secrets except `.env.example`, `.beads/**`/`.dolt/**` write block, `git push` to `main` block, live-instance start/stop block, `.worktrees/**` edits allowed). |
+| **T3 Code** | `t3.json`, `scripts/t3_worktree_setup.py` | Defaults new threads to isolated worktrees and installs npm dependencies only from committed lockfiles, with per-worktree `node_modules` protection. |
 | **Codex CLI & OpenCode** | `.codex/config.toml`, `.codex/hooks.json`, `opencode.json`, `.opencode/` | Native Beads hooks for Codex CLI plus matching permissions, read-only subagents, and commands for OpenCode. |
 | **Shared Skills** | `.agents/skills/{feature-worktree,quality-gates,review-reply,dependency-pinning}/SKILL.md` | Reusable workflows shared across Claude Code, Codex CLI, and OpenCode. |
 | **Read-Only Subagents** | `.agents/agents/{reviewer,data-guard}.md` | Independent code reviewer (`model: pro`) and security/data-integrity auditor (`model: flash`), both strictly read-only (`enable_write_tools: false`). |
-| **Safety & Hygiene Scripts** | `scripts/bootstrap.py`, `scripts/post_merge_beads.py`, `scripts/guard_node_modules.py`, `scripts/check_public_hygiene.py`, `githooks/post-merge` | Project bootstrapping, post-merge Beads verification reminders, worktree `node_modules` symlink guard, and automated privacy/hygiene linting. |
+| **Safety & Hygiene Scripts** | `scripts/bootstrap.py`, `scripts/post_merge_beads.py`, `scripts/guard_node_modules.py`, `scripts/t3_worktree_setup.py`, `scripts/check_public_hygiene.py`, `githooks/post-merge` | Project bootstrapping, post-merge Beads verification reminders, worktree `node_modules` symlink guard, and automated privacy/hygiene linting. |
 | **Optional Stack Preset** | `presets/fastapi-react-postgres/` | Ready-to-stamp FastAPI + OpenAPI contract test + PostgreSQL SQL migrations + React/TypeScript/Playwright + pinned Docker Compose baseline. |
 
 ## Quick Start
@@ -37,7 +38,7 @@ python3 scripts/bootstrap.py \
 make hooks
 ```
 
-4. Verify the harness and tests:
+4. Open the repository as a T3 Code project. New threads default to **New worktree**; T3 Code creates the branch and checkout. Its worktree-create script runs `scripts/t3_worktree_setup.py`, which runs `npm ci` only in directories containing both `package.json` and a committed `package-lock.json`. Configure the branch prefix (recommended: `t3/`) and cleanup policy in T3 Code → Settings → Worktrees.\n\n5. Verify the harness and tests:
 
 ```bash
 make check
@@ -63,12 +64,12 @@ Available presets:
 
 1. **Secret Protection:** blocks reading and writing `.env`, `.env.*`, keys (`*.pem`, `*.key`), `cookies.txt`, and token directories while explicitly allowing `.env.example`.
 2. **Beads/Dolt Integrity:** blocks direct edits to `.beads/**`, `.dolt/**`, and `.beads.gate.lock` (all mutations go through `bd`).
-3. **Branch & Worktree Safety:** blocks `git push` targeting `main` (including bare `git push` while on `main`), allows normal edits inside `.worktrees/**`, and prevents `npm ci` from following symlinked `node_modules` outside a worktree.
+3. **Branch & Worktree Safety:** T3 Code creates one branch and checkout per implementation thread by default; agents must not create nested worktrees or assume a `.worktrees/` location. The manual fallback is `make worktree-manual`. The npm guard prevents dependency installs from following symlinked `node_modules` outside the current checkout.
 4. **Live Instance Protection:** blocks commands that start, stop, or restart a running stack (`docker compose up/down/stop/restart`, `make dev/stop`, `uvicorn`, `vite` dev server) while permitting `docker compose build`, `config`, `ps`, and automated test suites.
 5. **Supply-Chain Discipline:** enforces exact dependency pins (`==` + `constraints.txt`, `--save-exact` + `npm ci`, no `:latest` Docker tags) and vulnerability audits (`pip-audit`, `npm audit`).
 6. **Post-Merge Beads Verification:** `githooks/post-merge` and `make beads-check` inspect merged commits/PRs and print a verification checklist without auto-closing unverified tasks.
 
-## Testing the Starter Repository
+## T3 Code Worktree Behavior\n\n- `t3.json` sets `defaultThreadEnvMode` to `worktree` for repository-wide defaults. Users can still override the workspace choice in T3 Code settings.\n- T3 Code manages the worktree directory and branch prefix. Set the preferred `t3/` branch prefix in **Settings → Worktrees**; do not hardcode a path or branch prefix in scripts.\n- Worktrees isolate Git files and branches only. They do not isolate ports, databases, Docker resources, or external services.\n- The setup script is deliberately lockfile-driven: it skips projects without `package-lock.json`, validates each `node_modules` target, then runs `npm ci`.\n- T3 Code cleanup is configured in **Settings → Worktrees → Cleanup**. Preserve worktrees with uncommitted changes.\n\n## Testing the Starter Repository
 
 ```bash
 make check
