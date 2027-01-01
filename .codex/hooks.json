@@ -34,7 +34,7 @@
             "timeout": 15
           },
           {
-            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/beads_startup.py\" --root \"$(git rev-parse --show-toplevel)\"",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/beads_startup.py\" --root \"$(git rev-parse --show-toplevel)\" --codex-session-hook",
             "statusMessage": "Loading Beads context",
             "type": "command"
           }
