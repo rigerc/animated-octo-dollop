@@ -18,7 +18,9 @@ export default function agentGuard(pi: ExtensionAPI) {
     }
     repositoryRoot = root.stdout.trim()
     const prime = spawnSync("bd", ["prime"], { cwd: repositoryRoot, encoding: "utf8" })
-    beadsContext = prime.status === 0 ? prime.stdout.trim() : ""
+    beadsContext = prime.status === 0
+      ? prime.stdout.trim()
+      : "Beads context could not be loaded. Verify that bd is installed and the shared workspace is initialized."
     if (prime.status !== 0 && ctx.hasUI) {
       ctx.ui.notify("Beads context could not be loaded. Check that bd is installed and the shared workspace is initialized.", "warning")
     }
