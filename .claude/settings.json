@@ -15,7 +15,7 @@
           },
           {
             "type": "command",
-            "command": "if [ -d .impeccable ]; then out=$(npx -y impeccable@latest check 2>&1); status=$?; printf '%s\\n' \"$out\"; case \"$out\" in *\"Impeccable is not installed in this project.\"*) printf '%s\\n' \"For UI work, suggest: npx -y impeccable@latest install --scope=project -y (run only after user approval).\";; esac; exit \"$status\"; else echo 'Impeccable is not detected (.impeccable/ is absent). For UI work, suggest npx -y impeccable@latest install --scope=project -y; run only after user approval.'; fi",
+            "command": "if [ -d .impeccable ]; then out=$(npx -y impeccable@latest check 2>&1); status=$?; printf '%s\\n' \"$out\"; case \"$out\" in *\"Impeccable is not installed in this project.\"*) printf '%s\\n' \"For UI work, suggest: npx -y impeccable@latest install --scope=project --providers=pi,opencode,codex,claude -y (run only after user approval).\";; esac; exit \"$status\"; else echo 'Impeccable is not detected (.impeccable/ is absent). For UI work, suggest npx -y impeccable@latest install --scope=project --providers=pi,opencode,codex,claude -y; run only after user approval.'; fi",
             "timeout": 30
           }
         ]
