@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sys
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -78,6 +79,35 @@ class TestBootstrap(unittest.TestCase):
                 bootstrap.bootstrap_project(
                     target=starter, starter_root=starter, if_needed=True,
                 )
+
+    def test_bootstrap_installs_git_hooks_for_template_and_overlay(self):
+        with tempfile.TemporaryDirectory() as source, tempfile.TemporaryDirectory() as target:
+            starter = self._starter(Path(source))
+            hooks = starter / "githooks" / "post-merge"
+            hooks.parent.mkdir(parents=True, exist_ok=True)
+            hooks.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            target_root = Path(target)
+            subprocess.run(["git", "init", "-q", str(target_root)], check=True)
+            bootstrap.bootstrap_project(target=target_root, starter_root=starter)
+            configured = subprocess.run(
+                ["git", "-C", str(target_root), "config", "--local", "--get", "core.hooksPath"],
+                check=True, capture_output=True, text=True,
+            )
+            self.assertEqual(configured.stdout.strip(), "githooks")
+
+            # Bootstrap is idempotent and repairs a removed hooksPath setting.
+            subprocess.run(
+                ["git", "-C", str(target_root), "config", "--local", "--unset", "core.hooksPath"],
+                check=True,
+            )
+            bootstrap.bootstrap_project(
+                target=target_root, starter_root=starter, if_needed=True,
+            )
+            configured_again = subprocess.run(
+                ["git", "-C", str(target_root), "config", "--local", "--get", "core.hooksPath"],
+                check=True, capture_output=True, text=True,
+            )
+            self.assertEqual(configured_again.stdout.strip(), "githooks")
 
     def test_self_bootstrap_fails_if_checked_in_assets_are_missing(self):
         with tempfile.TemporaryDirectory() as source:
