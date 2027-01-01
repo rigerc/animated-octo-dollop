@@ -2,7 +2,7 @@
 
 ## 1. Mission & Core Engineering Invariants
 
-This repository uses a multi-agent engineering harness (compatible with **Antigravity**, **Codex CLI**, **OpenCode**, and **Beads**). Replace this overview with your project's mission after running `scripts/bootstrap.py`.
+This repository uses a multi-agent engineering harness (compatible with **Claude Code**, **Codex CLI**, **OpenCode**, and **Beads**). Replace this overview with your project's mission after running `scripts/bootstrap.py`.
 
 Hard invariants:
 
@@ -22,7 +22,7 @@ Hard invariants:
 
 ## 3. Domain Rules (Source of Truth per Area)
 
-Place area-specific rules in directory-level `AGENTS.md` files (loaded automatically by Codex/OpenCode and via thin `.agents/rules/*.md` `trigger: glob` includes in Antigravity so text is never duplicated).
+Place area-specific rules in directory-level `AGENTS.md` files (loaded automatically by Codex/OpenCode and using the shared `.agents/rules/*.md` references so text is never duplicated).
 
 ## 4. Branching, Worktrees & Runtime Safety
 
