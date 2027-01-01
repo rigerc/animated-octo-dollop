@@ -5,6 +5,11 @@
         "hooks": [
           {
             "type": "command",
+            "command": "python3 scripts/bootstrap.py --target . --if-needed",
+            "timeout": 15
+          },
+          {
+            "type": "command",
             "command": "bd prime",
             "timeout": 10
           }
