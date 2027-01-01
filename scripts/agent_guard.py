@@ -67,7 +67,7 @@ def _command_denial(command: str, cwd: Path) -> str | None:
     linked_worktree = _is_linked_worktree(cwd)
     if re.search(r"\bgit\s+worktree\s+add\b", command) and linked_worktree:
         return "This checkout is already a linked worktree; T3 Code manages its worktree. Do not create a nested worktree."
-    if linked_worktree and re.search(r"\bgit\s+(?:switch\s+\S|checkout\s+(?:-b|-B|--orphan|--detach|[A-Za-z0-9_/]))", command):
+    if linked_worktree and re.search(r"\bgit\s+(?:switch\s+\S|checkout\s+(?:-b|-B|--branch|--orphan|--detach|[A-Za-z0-9_/]))", command):
         return "Do not switch branches inside a T3-managed linked worktree; create or select a different T3 thread."
     if re.search(r"\bgit\s+push\b", command) and re.search(r"(?:\bmain\b|refs/heads/main)", command):
         return "Pushing to protected branch main is blocked; push a feature branch."
