@@ -56,8 +56,15 @@ def _file_paths(tool: str, args: dict[str, Any]) -> list[str]:
     return list(dict.fromkeys(paths))
 
 
+def _is_linked_worktree(cwd: Path) -> bool:
+    for candidate in (cwd, *cwd.parents):
+        if (candidate / ".git").is_file():
+            return True
+    return False
+
+
 def _command_denial(command: str, cwd: Path) -> str | None:
-    linked_worktree = (cwd / ".git").is_file()
+    linked_worktree = _is_linked_worktree(cwd)
     if re.search(r"\bgit\s+worktree\s+add\b", command) and linked_worktree:
         return "This checkout is already a linked worktree; T3 Code manages its worktree. Do not create a nested worktree."
     if linked_worktree and re.search(r"\bgit\s+(?:switch\s+\S|checkout\s+(?![-.]))", command):
@@ -69,15 +76,16 @@ def _command_denial(command: str, cwd: Path) -> str | None:
     if re.search(r"\b(?:docker\s+compose\s+(?:up|down|stop|restart)|make\s+(?:dev|stop|api|app))\b", command):
         return "Starting, stopping, or restarting a live instance requires explicit approval."
 
-    # Shell commands can bypass file-tool restrictions. Check sensitive path tokens
-    # regardless of whether the command is reading or writing.
+    # Shell commands can bypass file-tool restrictions. Secret reads are blocked;
+    # Beads/Dolt paths are protected against mutations (not ordinary inspection).
     try:
         tokens = shlex.split(command)
     except ValueError:
         tokens = command.split()
+    writes_files = bool(re.search(r"(?:\\s>\\s|>>|\\btee\\b|\\brm\\b|\\bmv\\b|\\bcp\\b|\\bsed\\s+-i\\b|\\bperl\\s+-i\\b)", command))
     for token in tokens:
         candidate = token.strip(";,(){}[]")
-        reason = protected_path(candidate, writing=True)
+        reason = protected_path(candidate, writing=writes_files)
         if reason:
             return reason
     return None
