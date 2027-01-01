@@ -34,6 +34,9 @@ def setup_worktree(
     runner: Callable[..., subprocess.CompletedProcess[str]] = subprocess.run,
 ) -> int:
     root = root.resolve(strict=True)
+    if not (root / ".git").is_file():
+        print("T3 Code worktree setup: current checkout is not a linked worktree; skipping.")
+        return 0
     projects = find_locked_npm_projects(root)
     if not projects:
         print("T3 Code worktree setup: no package-lock.json found; no dependency install needed.")
