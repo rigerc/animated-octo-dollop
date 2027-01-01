@@ -16,8 +16,9 @@ def main() -> int:
         tool = str(event.get("tool_name", ""))
         args = event.get("tool_input") or {}
         result = evaluate(tool, args if isinstance(args, dict) else {}, Path.cwd())
-    except (json.JSONDecodeError, OSError):
-        return 0
+    except Exception as exc:
+        print(f"Security policy evaluation failed closed: {exc}", file=sys.stderr)
+        return 2
     if not result["allowed"]:
         print(result["reason"], file=sys.stderr)
         return 2
