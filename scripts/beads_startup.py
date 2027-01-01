@@ -16,7 +16,7 @@ def project_prefix(root: Path) -> str:
     return re.sub(r"[^a-z0-9]+", "-", root.name.lower()).strip("-") or "project"
 
 
-def run_startup(root: Path) -> int:
+def run_startup(root: Path, *, codex_session_hook: bool = False) -> int:
     try:
         probe = subprocess.run(
             ["bd", "list", "--all", "--json"],
@@ -33,6 +33,18 @@ def run_startup(root: Path) -> int:
             f"bd init --prefix {project_prefix(root)}"
         )
         return 0
+
+    if codex_session_hook:
+        lifecycle = subprocess.run(
+            ["bd", "codex-hook", "SessionStart"],
+            cwd=root, capture_output=True, text=True, check=False,
+        )
+        lifecycle_output = lifecycle.stdout.strip()
+        if lifecycle.returncode != 0:
+            detail = lifecycle.stderr.strip() or lifecycle_output
+            print("Beads Codex SessionStart hook failed. " + detail)
+        elif lifecycle_output:
+            print(lifecycle_output)
 
     try:
         prime = subprocess.run(
@@ -54,8 +66,10 @@ def run_startup(root: Path) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
+    parser.add_argument("--codex-session-hook", action="store_true",
+                        help="Also run the Beads Codex SessionStart lifecycle hook.")
     args = parser.parse_args()
-    return run_startup(args.root.resolve())
+    return run_startup(args.root.resolve(), codex_session_hook=args.codex_session_hook)
 
 
 if __name__ == "__main__":
