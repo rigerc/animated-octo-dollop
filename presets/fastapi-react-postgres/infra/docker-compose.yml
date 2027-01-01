@@ -1,0 +1,31 @@
+name: __PROJECT_SLUG__
+
+services:
+  db:
+    image: postgres:15-alpine
+    env_file: .env
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ../db/migrations:/docker-entrypoint-initdb.d:ro
+
+  api:
+    build:
+      context: ../api
+    env_file: .env
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - db
+
+  web:
+    build:
+      context: ../web
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - api
+
+volumes:
+  db_data: {}

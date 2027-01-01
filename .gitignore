@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+cookies.txt
+*.pem
+*.key
+*.p12
+*.pfx
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+
+# Node / frontend / Playwright
+node_modules/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+screenshots/
+
+# Worktrees & local agent state
+.worktrees/
+.claude/settings.local.json
+.claude/worktrees/
+.superpowers/
+
+# Beads / Dolt & local databases
+.beads.gate.lock
+.beads-credential-key
+.beads/proxieddb/
+.beads/embeddeddolt/
+.dolt/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+
+# Local security audit outputs
+pip-audit.json
+bandit.json
+npm-audit.json

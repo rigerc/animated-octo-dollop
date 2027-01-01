@@ -1,0 +1,8 @@
+# Transitive dependency pins for reproducible API installs.
+# Regenerate from a clean container via: pip freeze > api/constraints.txt
+# Install via: pip install -r api/requirements.txt -c api/constraints.txt
+fastapi==0.115.12
+pydantic==2.11.3
+uvicorn==0.34.2
+psycopg==3.2.6
+psycopg-binary==3.2.6

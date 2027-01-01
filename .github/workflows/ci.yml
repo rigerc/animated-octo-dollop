@@ -1,0 +1,30 @@
+name: Harness CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - codex/**
+
+jobs:
+  harness-checks:
+    name: Harness Tests & Public Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Antigravity hook unit tests
+        run: python3 -m unittest discover -s .agents/hooks/tests -p 'test_*.py' -v
+
+      - name: Run starter script unit tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+
+      - name: Run public hygiene & schema checks
+        run: python3 scripts/check_public_hygiene.py
