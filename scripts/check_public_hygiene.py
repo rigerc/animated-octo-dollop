@@ -101,7 +101,7 @@ def check_repository(
         needs_frontmatter = (
             (len(rel_parts) >= 3 and rel_parts[-3:-1] == (".agents", "rules") and path.suffix == ".md")
             or (len(rel_parts) >= 3 and rel_parts[-3:-1] == (".agents", "agents") and path.suffix == ".md")
-            or (len(rel_parts) >= 4 and rel_parts[-4:-2] == (".agents", "skills") and path.name == "SKILL.md")
+            or (len(rel_parts) >= 4 and rel_parts[-4:-2] in {(".agents", "skills"), (".claude", "skills")} and path.name == "SKILL.md")
             or (len(rel_parts) >= 3 and rel_parts[-3:-1] == (".opencode", "agents") and path.suffix == ".md")
             or (len(rel_parts) >= 3 and rel_parts[-3:-1] == (".opencode", "commands") and path.suffix == ".md")
         )
