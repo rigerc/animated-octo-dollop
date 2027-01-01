@@ -4,7 +4,7 @@
       {
         "hooks": [
           {
-            "command": "bd codex-hook PostCompact",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/beads_startup.py\" --root \"$(git rev-parse --show-toplevel)\" --codex-hook PostCompact",
             "statusMessage": "Scheduling Beads context refresh",
             "type": "command"
           }
@@ -16,7 +16,7 @@
       {
         "hooks": [
           {
-            "command": "bd codex-hook PreCompact",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/beads_startup.py\" --root \"$(git rev-parse --show-toplevel)\" --codex-hook PreCompact",
             "statusMessage": "Checking Beads context",
             "type": "command"
           }
@@ -34,7 +34,7 @@
             "timeout": 15
           },
           {
-            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/beads_startup.py\" --root \"$(git rev-parse --show-toplevel)\" --codex-session-hook",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/beads_startup.py\" --root \"$(git rev-parse --show-toplevel)\" --codex-hook SessionStart",
             "statusMessage": "Loading Beads context",
             "type": "command"
           }
@@ -46,7 +46,7 @@
       {
         "hooks": [
           {
-            "command": "bd codex-hook UserPromptSubmit",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/beads_startup.py\" --root \"$(git rev-parse --show-toplevel)\" --codex-hook UserPromptSubmit",
             "statusMessage": "Refreshing Beads context",
             "type": "command"
           }
