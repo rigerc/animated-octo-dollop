@@ -29,7 +29,7 @@ Place area-specific rules in directory-level `AGENTS.md` files (loaded automatic
 - **T3 Code first:** for implementation tasks launched in T3 Code, select **New worktree** before the first prompt and let T3 Code create/manage the branch and directory. The repository's `t3.json` sets `defaultThreadEnvMode: "worktree"`; T3 Code's worktree path and branch prefix are configured in its Worktrees settings.
 - Never run `git worktree add`, `git switch`, or `git checkout` to create/switch branches inside a T3-managed worktree. Do not assume T3-managed worktrees live under `.worktrees/`.
 - Outside T3 Code, use the manual Git fallback in `.agents/skills/feature-worktree/SKILL.md`. Keep parallel implementation scopes non-overlapping.
-- Editing project files inside any assigned worktree is expected. Never push directly to `main`, and never commit or push without explicit user or orchestrator authority.
+- Editing project files inside any assigned worktree is expected. Direct pushes to `main` are permitted by the agent guard; never commit or push any branch without explicit user or orchestrator authority.
 - **Isolation boundary:** Git worktrees isolate files and branches, not databases, ports, Docker names, or other shared services. Automated tests must not write to shared live database volumes; use mocks or a separate ephemeral database.
 - Never share `node_modules` across worktrees. Use `scripts/guard_node_modules.py`; T3 Code runs `scripts/t3_worktree_setup.py` on worktree creation to install npm dependencies only when a committed lockfile exists.
 - Do not start, stop, or restart a live running application stack (`docker compose up/down/stop/restart`, `make dev/stop`, dev servers) without explicit approval.
