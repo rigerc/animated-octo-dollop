@@ -29,6 +29,17 @@ CORE_PATHS = (
     "scripts/bootstrap.py",
 )
 
+REQUIRED_FILES = (
+    "AGENTS.md", "CLAUDE.md", "Makefile", "t3.json", "opencode.json",
+    ".codex/hooks.json", ".opencode/plugins/agent-guard.ts",
+    ".claude/settings.json", ".pi/extensions/agent-guard.ts",
+    ".agents/agents/reviewer.md", ".agents/skills/feature-worktree/SKILL.md",
+    "githooks/post-merge", "scripts/agent_guard.py",
+    "scripts/claude_code_guard.py", "scripts/codex_pre_tool_use.py",
+    "scripts/t3_worktree_setup.py", "scripts/post_merge_beads.py",
+    "scripts/guard_node_modules.py", "scripts/bootstrap.py",
+)
+
 EXECUTABLE_REL_PATHS = frozenset({
     "scripts/claude_code_guard.py", "scripts/agent_guard.py",
     "scripts/codex_pre_tool_use.py", "scripts/t3_worktree_setup.py",
@@ -113,7 +124,7 @@ def bootstrap_project(*, target: Path, project_name: str | None = None,
     copied: list[str] = []
     skipped: list[str] = []
     if target_root == starter:
-        missing = [rel for rel in CORE_PATHS if not (starter / rel).exists()]
+        missing = [rel for rel in REQUIRED_FILES if not (starter / rel).is_file()]
         if missing:
             raise FileNotFoundError(
                 "This project is missing checked-in harness assets and cannot "
