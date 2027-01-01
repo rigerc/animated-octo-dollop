@@ -29,6 +29,7 @@ def installed(root: Path) -> list[str]:
     user_markers = (
         Path.home() / ".claude/skills/impeccable/SKILL.md",
         Path.home() / ".agents/skills/impeccable/SKILL.md",
+        Path.home() / ".pi/agent/skills/impeccable/SKILL.md",
     )
     found.extend(str(path) + " (user scope)" for path in user_markers if path.is_file())
     return found
@@ -91,6 +92,7 @@ def main() -> int:
     action.add_argument("--status", action="store_true", help="Read local installation status (no network or changes).")
     action.add_argument("--install", action="store_true", help="Run the interactive project/user installer.")
     action.add_argument("--update", action="store_true", help="Update the selected Impeccable installation.")
+    action.add_argument("--check", action="store_true", help="Check whether an Impeccable update is available.")
     action.add_argument("--detect", metavar="TARGET", help="Run the deterministic detector against a path or URL.")
     args = parser.parse_args()
     root = args.root.resolve()
@@ -100,6 +102,8 @@ def main() -> int:
         return run_cli(root, ["install"])
     if args.update:
         return run_cli(root, ["update"])
+    if args.check:
+        return run_cli(root, ["check"])
     if args.detect:
         return run_cli(root, ["detect", args.detect])
     return 2

@@ -56,8 +56,9 @@ Impeccable supports Claude Code, Codex CLI, OpenCode, Pi, Gemini CLI, GitHub Cop
 ```bash
 make impeccable-status                 # local/read-only detection
 make impeccable-install                # interactive installer; run only after user approval
+make impeccable-check                  # check for an available CLI update
+make impeccable-update                 # update after user approval
 make impeccable-detect TARGET=src/     # deterministic UI detector
-python3 scripts/impeccable_tooling.py --update
 ```
 
 After installation, reload the agent and run `/impeccable init` (Codex: `$impeccable init`) to create `PRODUCT.md`. Use `/impeccable document` to capture an existing design system in `DESIGN.md`. Automatic design hooks are separately enabled with `/impeccable hooks on`; review provider hook trust requirements and obtain approval first. The helper does not install or enable anything during startup.

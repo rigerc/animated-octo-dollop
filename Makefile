@@ -3,7 +3,7 @@ SHELL := /bin/bash
 PYTHON ?= $(shell [ -x ".venv/bin/python3" ] && echo ".venv/bin/python3" || echo python3)
 
 .DEFAULT_GOAL := help
-.PHONY: help check test-claude-guard test-agent-guard test-agent-guards test-scripts hygiene hooks beads-check worktree-manual impeccable-status impeccable-install impeccable-detect
+.PHONY: help check test-claude-guard test-agent-guard test-agent-guards test-scripts hygiene hooks beads-check worktree-manual impeccable-status impeccable-install impeccable-update impeccable-check impeccable-detect
 
 help:
 	@echo "Agent Harness Starter"
@@ -18,6 +18,8 @@ help:
 	@echo "  make beads-check   Print the post-merge Beads checklist for HEAD..origin/main"
 	@echo "  make impeccable-status  Check local Impeccable setup (read-only)"
 	@echo "  make impeccable-install Install Impeccable after user approval"
+	@echo "  make impeccable-update  Update Impeccable after user approval"
+	@echo "  make impeccable-check   Check for Impeccable updates"
 	@echo "  make impeccable-detect TARGET=src/ Run deterministic UI checks"
 	@echo "  make worktree-manual SLUG=my-feature  Manual Git fallback (prefer T3 Code New worktree)"
 
@@ -54,6 +56,12 @@ impeccable-status:
 
 impeccable-install:
 	$(PYTHON) scripts/impeccable_tooling.py --install
+
+impeccable-update:
+	$(PYTHON) scripts/impeccable_tooling.py --update
+
+impeccable-check:
+	$(PYTHON) scripts/impeccable_tooling.py --check
 
 impeccable-detect:
 	@test -n "$(TARGET)" || { echo "Usage: make impeccable-detect TARGET=src/"; exit 1; }
