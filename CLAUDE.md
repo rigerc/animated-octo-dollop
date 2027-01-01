@@ -1,0 +1,32 @@
+# Claude Code Instructions
+
+This repository uses a multi-agent engineering harness compatible with Claude Code, Codex CLI, OpenCode, and Beads.
+
+## Engineering invariants
+
+- Keep authoritative state in the primary database/store; avoid hidden duplicated state.
+- Prefer deterministic logic and validation before LLM behavior.
+- Keep HTTP routers thin, database access isolated, and domain logic modular.
+- Make retries safe and mutating operations idempotent.
+- Avoid destructive schema changes and unrequested infrastructure.
+
+## Security and supply chain
+
+- Never read, print, log, or commit real secrets (`.env`, `.env.*`, tokens, private keys, `cookies.txt`). `.env.example` is the only permitted environment template.
+- Never manually edit `.beads/**`, `.dolt/**`, or `.beads.gate.lock`; use the `bd` CLI.
+- Pin dependencies exactly and avoid floating Docker tags. Run relevant audits when dependencies or security-sensitive paths change.
+- Never push directly to `main`. Work on an isolated feature branch/worktree.
+- Do not start, stop, or restart a live application stack without explicit approval.
+- Worktree tests must not touch shared live database volumes.
+
+## Workflow
+
+- Read the applicable directory-level `AGENTS.md` before changing files.
+- Use the shared workflows in `.agents/skills/` for feature worktrees, quality gates, dependency pinning, and PR review replies.
+- Use read-only review and data-guard agents before handoff where appropriate.
+- Run `make check` for harness changes and all applicable project gates before declaring work complete.
+- Never commit, push, or merge without explicit user or orchestrator authorization.
+
+## Beads
+
+Use `bd` for durable task tracking. Run `bd prime` when context is missing or stale. Check or create the issue before coding, claim work, record verification evidence, and never close unverified work.
