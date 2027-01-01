@@ -10,7 +10,7 @@ Designed to work both as a **GitHub Template Repository** for brand-new apps and
 | :---- | :---- | :------ |
 | **Root & Domain Instructions** | `AGENTS.md`, `CLAUDE.md`, `presets/*/AGENTS.md`, `.agents/rules/*.md` | Slim root invariants + directory-scoped `AGENTS.md` attached via directory-scoped rules referenced by Claude Code and other agents (zero text duplication). |
 | **Claude Code Hooks** | `.claude/settings.json`, `scripts/claude_code_guard.py` | `SessionStart` (`bd prime`) and `PreToolUse` guardrails (secrets except `.env.example`, `.beads/**`/`.dolt/**` write block, `git push` to `main` block, live-instance start/stop block, `.worktrees/**` edits allowed). |
-| **T3 Code** | `t3.json`, `scripts/t3_worktree_setup.py` | Defaults new threads to isolated worktrees and installs npm dependencies only from committed lockfiles, with per-worktree `node_modules` protection. |
+| **T3 Code** | `t3.json`, `scripts/t3_worktree_setup.py` | Defaults new threads to isolated worktrees and runs only inside linked worktrees and installs npm dependencies only from committed lockfiles, with per-worktree `node_modules` protection. |
 | **Codex CLI & OpenCode** | `.codex/config.toml`, `.codex/hooks.json`, `opencode.json`, `.opencode/` | Native Beads hooks for Codex CLI plus matching permissions, read-only subagents, and commands for OpenCode. |
 | **Shared Skills** | `.agents/skills/{feature-worktree,quality-gates,review-reply,dependency-pinning}/SKILL.md` | Reusable workflows shared across Claude Code, Codex CLI, OpenCode, and T3 Code. |
 | **Read-Only Subagents** | `.agents/agents/{reviewer,data-guard}.md` | Independent code reviewer (`model: pro`) and security/data-integrity auditor (`model: flash`), both strictly read-only (`enable_write_tools: false`). |
@@ -76,7 +76,7 @@ Available presets:
 - `t3.json` sets `defaultThreadEnvMode` to `worktree` for repository-wide defaults. Users can still override the workspace choice in T3 Code settings.
 - T3 Code manages the worktree directory and branch prefix. Set the preferred `t3/` branch prefix in **Settings → Worktrees**; do not hardcode a path or branch prefix in scripts.
 - Worktrees isolate Git files and branches only. They do not isolate ports, databases, Docker resources, or external services.
-- The setup script is deliberately lockfile-driven: it skips projects without `package-lock.json`, validates each `node_modules` target, then runs `npm ci`.
+- The setup script first verifies it is inside a linked Git worktree (so it does not install into the main checkout), then skips projects without `package-lock.json`, validates each `node_modules` target, and runs `npm ci`.
 - T3 Code cleanup is configured in **Settings → Worktrees → Cleanup**. Preserve worktrees with uncommitted changes.
 
 ## Testing the Starter Repository
