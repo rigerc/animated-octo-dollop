@@ -38,7 +38,9 @@ export default function agentGuard(pi: ExtensionAPI) {
       const check = spawnSync("npx", ["-y", "impeccable@latest", "check"], { cwd: repositoryRoot, encoding: "utf8" })
       designContext = check.error || check.status !== 0
         ? "Impeccable update check failed; inspect the CLI output before retrying. " + (check.stderr || check.error?.message || "")
-        : check.stdout.trim() || "Impeccable is installed and up to date."
+        : check.stdout.includes("Impeccable is not installed in this project.")
+          ? check.stdout.trim() + " For UI work, suggest `npx -y impeccable@latest install --scope=project -y`; run only after explicit user approval."
+          : check.stdout.trim() || "Impeccable is installed; the CLI check completed with no update notice."
     } else {
       designContext = "Impeccable is not detected (.impeccable/ is absent). For UI work, suggest `npx -y impeccable@latest install --scope=project -y`; run only after explicit user approval."
     }
