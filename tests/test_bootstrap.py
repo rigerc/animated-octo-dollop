@@ -24,6 +24,10 @@ class TestBootstrap(unittest.TestCase):
             self.assertTrue((target / "scripts" / "t3_worktree_setup.py").is_file())
             self.assertTrue((target / ".claude" / "settings.json").is_file())
             self.assertTrue((target / "scripts" / "claude_code_guard.py").is_file())
+            self.assertTrue((target / "scripts" / "agent_guard.py").is_file())
+            self.assertTrue((target / "scripts" / "codex_pre_tool_use.py").is_file())
+            self.assertTrue((target / ".pi" / "extensions" / "agent-guard.ts").is_file())
+            self.assertTrue((target / ".opencode" / "plugins" / "agent-guard.ts").is_file())
             self.assertTrue((target / ".codex" / "hooks.json").is_file())
             self.assertTrue((target / "opencode.json").is_file())
 
