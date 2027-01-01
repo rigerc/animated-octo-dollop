@@ -11,7 +11,7 @@ Use this repository as a GitHub template, or overlay its harness onto an existin
 - **Project-scoped startup hooks:** each supported agent verifies the checked-in harness on session start by running `scripts/bootstrap.py --target <repo> --if-needed`. A repository-local `.agent-harness.json` marker makes this check idempotent.
 - **T3 Code:** `t3.json` and `scripts/t3_worktree_setup.py` configure isolated worktree threads and lockfile-based dependency setup.
 - **Beads:** cross-agent lifecycle hooks, CLI/workspace detection, explicit init recommendations with user-approved execution, context priming, and a post-merge verification reminder.
-- **Impeccable:** cross-agent design workflow instructions, local status detection, an approved installer/update wrapper, and deterministic detector tooling for UI quality checks.
+- **Impeccable:** lightweight project-folder detection and official CLI install/update checks; the upstream installer owns provider-specific skills and hooks.
 - **Safety and hygiene:** secret-path protection, Beads/Dolt mutation protection, worktree safety, dependency pinning, and CI checks.
 
 ## Quick start: GitHub template
@@ -19,7 +19,7 @@ Use this repository as a GitHub template, or overlay its harness onto an existin
 1. Create a repository using this template and clone it.
 2. Open the repository with Claude Code, Codex CLI, OpenCode, or Pi. Its project-scoped startup hook verifies the checked-in harness and writes `.agent-harness.json` once.
 3. If your workflow uses Beads, the agent checks the `bd` CLI and workspace separately. If the CLI is installed but no workspace exists, it recommends `bd init --prefix my-app` and offers to run it after your confirmation. Initialization is never automatic.
-4. For frontend/UI work, check Impeccable with `make impeccable-status`. If absent, the agent recommends `npx -y impeccable install` and offers to run the interactive provider-aware installer after approval. After install/reload, run `/impeccable init` (Codex: `$impeccable init`) and optionally `/impeccable document`; enable hooks only with approval.
+4. For frontend/UI work, the agent checks for `.impeccable/`. If absent, it recommends `npx -y impeccable@latest install --scope=project -y` and offers to run it after approval. If present, it runs `npx -y impeccable@latest check` to check for updates. After install/reload, run `/impeccable init` (Codex: `$impeccable init`).
 5. Activate the optional Git post-merge hook: `make hooks`.
 6. Run `make check`.
 
@@ -42,28 +42,30 @@ Use `--force` only when intentionally replacing existing harness files. The boot
 
 ## Agent integrations
 
-- **Claude Code:** `.claude/settings.json` verifies the harness and checks Beads plus Impeccable on `SessionStart`; it runs `bd prime` only when a workspace is initialized, otherwise it prints the actionable Beads status; `PreToolUse` delegates to the shared policy engine.
-- **Codex CLI:** `.codex/hooks.json` verifies the harness on `SessionStart`, checks Beads plus Impeccable, primes initialized Beads workspaces without initializing them, retains Beads lifecycle hooks, and enforces pre-tool policy. Review and trust project hooks with `/hooks` after changes.
+- **Claude Code:** `.claude/settings.json` verifies the harness and checks Beads and detects Impeccable on `SessionStart`; it runs `bd prime` only when a workspace is initialized, otherwise it prints the actionable Beads status; `PreToolUse` delegates to the shared policy engine.
+- **Codex CLI:** `.codex/hooks.json` verifies the harness on `SessionStart`, checks Beads and detects Impeccable, primes initialized Beads workspaces without initializing them, retains Beads lifecycle hooks, and enforces pre-tool policy. Review and trust project hooks with `/hooks` after changes.
 - **OpenCode:** `.opencode/plugins/agent-guard.ts` verifies the harness during plugin setup, checks/primes Beads without initializing it, and registers the shared pre-tool guard.
-- **Pi:** `.pi/extensions/agent-guard.ts` verifies the harness on `session_start`, injects Beads and Impeccable status/instructions into the agent prompt, primes initialized workspaces, and registers the shared pre-tool guard.
+- **Pi:** `.pi/extensions/agent-guard.ts` verifies the harness on `session_start`, injects Beads and Impeccable detection/update-check results into the agent prompt, primes initialized workspaces, and registers the shared pre-tool guard.
 
-All four native integrations use repository-local files and execute from the Git root. Beads and Impeccable guidance is shared in `AGENTS.md` and `.agents/skills/impeccable/SKILL.md`; native adapters surface startup status where supported. Impeccable itself installs the provider-specific skill and design-check hook using its official CLI. Keep policy logic in shared scripts, not agent-specific copies.
+All four native integrations use repository-local files and execute from the Git root. Beads guidance is shared in `AGENTS.md`; native adapters surface startup status where supported. Impeccable is managed by its official CLI, not a harness-owned skill or wrapper.
 
 ## Impeccable design workflow
 
-Impeccable supports Claude Code, Codex CLI, OpenCode, Pi, Gemini CLI, GitHub Copilot and other coding agents. The official installer selects the provider-specific build.
+At startup, agents check only for the project-local `.impeccable/` directory. If present, they run:
 
 ```bash
-make impeccable-status                 # local/read-only detection
-make impeccable-install                # interactive installer; run only after user approval
-make impeccable-check                  # check for an available CLI update
-make impeccable-update                 # update after user approval
-make impeccable-detect TARGET=src/     # deterministic UI detector
+npx -y impeccable@latest check
 ```
 
-After installation, reload the agent and run `/impeccable init` (Codex: `$impeccable init`) to create `PRODUCT.md`. Use `/impeccable document` to capture an existing design system in `DESIGN.md`. Automatic design hooks are separately enabled with `/impeccable hooks on`; review provider hook trust requirements and obtain approval first. The helper does not install or enable anything during startup.
+If absent and frontend/UI work is relevant, recommend this project-scoped, non-interactive install and offer to run it after explicit approval:
 
-See [Impeccable installation](https://impeccable.style/tutorials/getting-started/), [CLI reference](https://impeccable.style/docs/cli/), and [automatic checks](https://impeccable.style/docs/hooks/).
+```bash
+npx -y impeccable@latest install --scope=project -y
+```
+
+After installation, reload the agent and run `/impeccable init` (Codex: `$impeccable init`). Provider-specific skills and hooks are managed by the official installer.
+
+See [Impeccable installation](https://impeccable.style/tutorials/getting-started/) and [CLI reference](https://impeccable.style/docs/cli/).
 
 ## Guardrails
 
