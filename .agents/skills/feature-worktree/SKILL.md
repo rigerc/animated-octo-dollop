@@ -62,7 +62,7 @@ If `origin/main` is not the repository's default branch, substitute the actual r
 
 1. Run applicable gates from `.agents/skills/quality-gates/SKILL.md` (or `make check`).
 2. Record verification evidence and branch/worktree details in Beads.
-3. Inspect the complete diff before committing. Commit, push, or open a PR only when authorized.
+3. Inspect the complete diff before committing. Commit, push (including directly to `main`), or open a PR only when explicitly authorized by the user or orchestrator.
 4. Use T3 Code's Git actions to commit, push, and open a PR when working in T3 Code; do not bypass its assigned workspace.
 
 ## 7. Cleanup
