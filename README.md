@@ -41,7 +41,7 @@ Use `--force` only when intentionally replacing existing harness files. The boot
 ## Agent integrations
 
 - **Claude Code:** `.claude/settings.json` verifies the harness and checks Beads on `SessionStart`; it runs `bd prime` only when a workspace is initialized, otherwise it prints the `bd init` command; `PreToolUse` delegates to the shared policy engine.
-- **Codex CLI:** `.codex/hooks.json` verifies the harness on `SessionStart`, checks/ primes Beads without initializing it, retains Beads lifecycle hooks, and enforces pre-tool policy. Review and trust project hooks with `/hooks` after changes.
+- **Codex CLI:** `.codex/hooks.json` verifies the harness on `SessionStart`, checks and primes Beads without initializing it, retains Beads lifecycle hooks, and enforces pre-tool policy. Review and trust project hooks with `/hooks` after changes.
 - **OpenCode:** `.opencode/plugins/agent-guard.ts` verifies the harness during plugin setup, checks/ primes Beads without initializing it, and registers the shared pre-tool guard.
 - **Pi:** `.pi/extensions/agent-guard.ts` verifies the harness on `session_start`, checks/ primes Beads without initializing it, and registers the shared pre-tool guard.
 
