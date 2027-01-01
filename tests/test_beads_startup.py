@@ -48,13 +48,14 @@ class TestBeadsStartup(unittest.TestCase):
             calls = []
             def run(args, **kwargs):
                 calls.append(args)
-                return Result(returncode=1, stderr="no workspace")
+                return Result(returncode=1, stderr="no beads database found")
             output = io.StringIO()
             with patch.object(beads_startup.subprocess, "run", side_effect=run):
                 with redirect_stdout(output):
                     self.assertEqual(beads_startup.run_startup(Path(directory)), 0)
             self.assertEqual(len(calls), 1)
             self.assertIn("bd init --prefix sample-app", output.getvalue())
+            self.assertIn("explicit user approval", output.getvalue())
 
     def test_missing_cli_is_reported_separately(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -108,6 +109,27 @@ class TestBeadsStartup(unittest.TestCase):
                 with redirect_stdout(output):
                     self.assertEqual(beads_startup.run_startup(Path(directory)), 0)
             self.assertIn("state is unknown", output.getvalue())
+            self.assertNotIn("bd init", output.getvalue())
+
+    def test_generic_cli_failure_is_not_misclassified_as_uninitialized(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = io.StringIO()
+            with patch.object(beads_startup.subprocess, "run",
+                              return_value=Result(returncode=1, stderr="database lock timeout")):
+                with redirect_stdout(output):
+                    self.assertEqual(beads_startup.run_startup(Path(directory)), 0)
+            self.assertIn("state is unknown", output.getvalue())
+            self.assertNotIn("bd init", output.getvalue())
+
+    def test_misconfigured_beads_dir_is_not_misclassified_as_uninitialized(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = io.StringIO()
+            with patch.dict("os.environ", {"BEADS_DIR": str(Path(directory) / "missing")}):
+                with patch.object(beads_startup.subprocess, "run",
+                                  return_value=Result(returncode=1, stderr="no beads database found")):
+                    with redirect_stdout(output):
+                        self.assertEqual(beads_startup.run_startup(Path(directory)), 0)
+            self.assertIn("BEADS_DIR is set", output.getvalue())
             self.assertNotIn("bd init", output.getvalue())
 
 

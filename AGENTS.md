@@ -39,6 +39,18 @@ Place area-specific rules in directory-level `AGENTS.md` files (loaded automatic
 - **Shared Beads workspace:** linked Git worktrees in the same repository normally use the primary repository's shared `.beads` workspace. Initialize once from the primary checkout; do not run `bd init` per worktree or create per-worktree databases by default. `BEADS_DIR`, `.beads/redirect`, and a worktree-local database with metadata can override discovery, so inspect workspace selection before changing configuration or cleaning up unexpected `.beads` directories.
 - **Dolt synchronization:** local linked worktrees share issue state directly; they do not need `bd dolt pull/push` merely because a worktree was created. Use `bd dolt pull` / `bd dolt push` for configured cross-clone or cross-machine synchronization, and synchronize frequently for genuine multi-writer workflows. Coordinate issue ownership to prevent duplicate work.
 
+## Beads startup and initialization (all agents)
+
+At session start, use the output from `scripts/beads_startup.py` as the workspace status. If the `bd` CLI is installed but the repository has no initialized Beads workspace, proactively tell the user and recommend `bd init --prefix <project-slug>` from the primary checkout. Offer to run it on the user's behalf; run it only after explicit user approval, then run `bd prime`. Never initialize automatically or from a linked worktree. If `bd` is missing, explain that the CLI must be installed first. If workspace metadata exists but the probe fails, or the probe output is malformed, treat the state as unknown and diagnose it; do not recommend `bd init` as a repair for a detection/runtime error.
+
+## Impeccable design tooling (all agents)
+
+- Use Impeccable for frontend/UI work when installed. It supports provider-specific integrations selected by its installer; do not assume slash-command syntax is identical across agents. Most agents use `/impeccable`; Codex uses `$impeccable`.
+- At startup, read `scripts/impeccable_tooling.py --status`. If it is not installed and UI work is relevant, recommend `npx impeccable install` (or `python3 scripts/impeccable_tooling.py --install`) and offer to run the installer. Execute installation only after explicit user approval. The installer prompts for supported agent/provider and project-vs-user scope; preserve existing installs and do not pass `--force` without explicit approval.
+- After installation, reload/restart the coding tool if required, then run `/impeccable init` (Codex: `$impeccable init`) with user participation. This creates `PRODUCT.md`; when a visual system already exists, use `/impeccable document` to capture it in `DESIGN.md`. Enable automatic checks only after explaining hook/trust requirements and receiving approval (`/impeccable hooks on`).
+- Use `npx impeccable detect <path>` or `python3 scripts/impeccable_tooling.py --detect <path>` for deterministic UI checks. Treat exit code 2 as findings, 1 as a scan error, and 0 as clean. Do not silently rewrite design files or suppress findings.
+- See `.agents/skills/impeccable/SKILL.md` for the repeatable workflow.
+
 ## 5. Review, PR Threads & Quality Gates
 
 - Run every applicable gate from `.agents/skills/quality-gates/SKILL.md` (or `make check`) before opening a PR or declaring work done.

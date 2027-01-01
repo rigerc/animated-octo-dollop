@@ -37,3 +37,11 @@ Use `bd` for durable task tracking. Run `bd prime` when context is missing or st
 - `BEADS_DIR`, a worktree `.beads/redirect`, or a worktree-local `.beads` database with metadata can override normal discovery. If `bd` appears to use an unexpected workspace, inspect the configuration and preserve any local issue data before changing or deleting it.
 - Local worktrees share Beads issue state directly. Do not run `bd dolt pull/push` just because T3 Code created another local worktree. Use those commands for configured cross-clone/machine synchronization; synchronize frequently for true multi-writer workflows and coordinate issue ownership.
 - See `.agents/skills/feature-worktree/SKILL.md` and the [Beads Git Worktrees Guide](https://beads.gascity.com/reference/worktrees) for discovery and recovery details.
+
+## Beads initialization
+
+When the shared startup check reports that `bd` is installed but Beads is not initialized, tell the user and recommend `bd init --prefix <project-slug>` from the primary checkout. Offer to run it, but execute only after explicit user approval; then run `bd prime`. Never initialize automatically. Missing CLI and unknown/error states are distinct; never run init to repair a failed probe.
+
+## Impeccable design tooling
+
+For UI work, use Impeccable when installed. Check `python3 scripts/impeccable_tooling.py --status`. If missing, explain the benefit and offer `npx impeccable install` (or the wrapper's `--install`); require approval before installing. After install/reload, run `/impeccable init` (Codex uses `$impeccable init`), and optionally `/impeccable document` for an existing design system. Enable `/impeccable hooks on` only with approval after hook trust requirements are reviewed. Use `npx impeccable detect <path>` for deterministic checks. See `.agents/skills/impeccable/SKILL.md`.

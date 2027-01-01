@@ -12,6 +12,11 @@
             "type": "command",
             "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/beads_startup.py\" --root \"$(git rev-parse --show-toplevel)\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/impeccable_tooling.py\" --status",
+            "timeout": 10
           }
         ]
       }

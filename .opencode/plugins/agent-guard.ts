@@ -49,11 +49,20 @@ export default Plugin.define({
     const beads = spawnSync(process.env.PYTHON ?? "python3", [
       resolve(root, "scripts/beads_startup.py"), "--root", root,
     ], { cwd: root, encoding: "utf8" })
-    const beadsContext = beads.stdout.trim() || beads.stderr.trim()
-    if (beadsContext) {
+    const beadsContext = beads.error || beads.status !== 0
+      ? "Beads startup detection failed; diagnose before considering bd init. " + (beads.stderr || beads.error?.message || "")
+      : beads.stdout.trim() || beads.stderr.trim()
+    const impeccable = spawnSync(process.env.PYTHON ?? "python3", [
+      resolve(root, "scripts/impeccable_tooling.py"), "--status",
+    ], { cwd: root, encoding: "utf8" })
+    const designContext = impeccable.error || impeccable.status !== 0
+      ? "Impeccable status check failed; do not assume it is installed. " + (impeccable.stderr || impeccable.error?.message || "")
+      : impeccable.stdout.trim() || impeccable.stderr.trim()
+    const startupContext = [beadsContext, designContext].filter(Boolean).join("\n\n")
+    if (startupContext) {
       for (const kind of ["context", "compaction", "generate"] as const) {
         await ctx.session.hook(kind, (event) => {
-          event.system.push({ type: "text", text: beadsContext })
+          event.system.push({ type: "text", text: startupContext })
         })
       }
     }

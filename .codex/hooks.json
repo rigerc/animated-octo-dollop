@@ -37,6 +37,12 @@
             "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/beads_startup.py\" --root \"$(git rev-parse --show-toplevel)\" --codex-hook SessionStart",
             "statusMessage": "Loading Beads context",
             "type": "command"
+          },
+          {
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/impeccable_tooling.py\" --status",
+            "statusMessage": "Checking Impeccable design tooling",
+            "type": "command",
+            "timeout": 10
           }
         ],
         "matcher": "startup|resume|clear"
