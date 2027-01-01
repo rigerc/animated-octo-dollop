@@ -1,6 +1,6 @@
 # agent-harness-starter
 
-A production-ready, multi-agent starter harness for building software with **Google Antigravity**, **Codex CLI**, **OpenCode**, **Beads (`bd`)**, and local **Software Factory** workflows.
+A production-ready, multi-agent starter harness for building software with **Claude Code**, **Codex CLI**, **OpenCode**, **Beads (`bd`)**, and local **Software Factory** workflows.
 
 Designed to work both as a **GitHub Template Repository** for brand-new apps and as a **drop-in overlay** (`scripts/bootstrap.py`) for existing repositories.
 
@@ -8,9 +8,9 @@ Designed to work both as a **GitHub Template Repository** for brand-new apps and
 
 | Layer | Files | Purpose |
 | :---- | :---- | :------ |
-| **Root & Domain Instructions** | `AGENTS.md`, `presets/*/AGENTS.md`, `.agents/rules/*.md` | Slim root invariants + directory-scoped `AGENTS.md` attached via directory-scoped rules referenced by Claude Code and other agents (zero text duplication). |
-| **Claude Code Hooks** | ``.claude/settings.json`, `scripts/claude_code_guard.py`` | `SessionStart` (`bd prime --max-memories 15` strict protojson, fail-open `{}`) and `PreToolUse` guardrails (secrets except `.env.example`, `.beads/**`/`.dolt/**` write block, `git push` to `main` block, live-instance start/stop block, `.worktrees/**` edits allowed). |
-| **Claude Code, Codex CLI & OpenCode** | `.codex/config.toml`, `.codex/hooks.json`, `opencode.json`, `.opencode/` | Native Beads hooks for Codex CLI plus matching permissions, read-only subagents, and commands for OpenCode. |
+| **Root & Domain Instructions** | `AGENTS.md`, `CLAUDE.md`, `presets/*/AGENTS.md`, `.agents/rules/*.md` | Slim root invariants + directory-scoped `AGENTS.md` attached via directory-scoped rules referenced by Claude Code and other agents (zero text duplication). |
+| **Claude Code Hooks** | `.claude/settings.json`, `scripts/claude_code_guard.py` | `SessionStart` (`bd prime`) and `PreToolUse` guardrails (secrets except `.env.example`, `.beads/**`/`.dolt/**` write block, `git push` to `main` block, live-instance start/stop block, `.worktrees/**` edits allowed). |
+| **Codex CLI & OpenCode** | `.codex/config.toml`, `.codex/hooks.json`, `opencode.json`, `.opencode/` | Native Beads hooks for Codex CLI plus matching permissions, read-only subagents, and commands for OpenCode. |
 | **Shared Skills** | `.agents/skills/{feature-worktree,quality-gates,review-reply,dependency-pinning}/SKILL.md` | Reusable workflows shared across Claude Code, Codex CLI, and OpenCode. |
 | **Read-Only Subagents** | `.agents/agents/{reviewer,data-guard}.md` | Independent code reviewer (`model: pro`) and security/data-integrity auditor (`model: flash`), both strictly read-only (`enable_write_tools: false`). |
 | **Safety & Hygiene Scripts** | `scripts/bootstrap.py`, `scripts/post_merge_beads.py`, `scripts/guard_node_modules.py`, `scripts/check_public_hygiene.py`, `githooks/post-merge` | Project bootstrapping, post-merge Beads verification reminders, worktree `node_modules` symlink guard, and automated privacy/hygiene linting. |
@@ -56,7 +56,7 @@ python3 scripts/bootstrap.py \
 ```
 
 Available presets:
-- `minimal` — multi-agent harness only (hooks, skills, subagents, Codex/OpenCode config, scripts, CI).
+- `minimal` — multi-agent harness with Claude Code, Codex CLI, OpenCode, shared skills, agents, scripts, and CI.
 - `fastapi-react-postgres` — harness + domain `AGENTS.md` + `.agents/rules/*.md` + FastAPI/OpenAPI/Postgres/React/Docker starter skeletons.
 
 ## Guardrails Built In
