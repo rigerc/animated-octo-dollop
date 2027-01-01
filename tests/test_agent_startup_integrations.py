@@ -20,6 +20,7 @@ class TestStartupIntegrations(unittest.TestCase):
     def test_codex_session_start_checks_impeccable_directory(self):
         config = json.loads((ROOT / ".codex/hooks.json").read_text())
         commands = [hook["command"] for hook in config["hooks"]["SessionStart"][0]["hooks"]]
+        self.assertTrue(any('git rev-parse --git-dir' in command and 'git rev-parse --git-common-dir' in command for command in commands))
         self.assertTrue(any('[ -d .impeccable ]' in command for command in commands))
         self.assertTrue(any('npx -y impeccable@latest check' in command for command in commands))
 
