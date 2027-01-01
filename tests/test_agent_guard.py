@@ -44,15 +44,18 @@ class TestSharedAgentGuard(unittest.TestCase):
 
     def test_main_push_allowed_but_bare_push_and_live_service_operations_blocked(self):
         for command in (
-            "git push origin main",
-            "git push origin HEAD:refs/heads/main",
             "docker compose down",
             "make dev",
             "make api",
         ):
             self.assertFalse(run_engine("bash", {"command": command})["allowed"])
-        self.assertTrue(run_engine("bash", {"command": "git push origin feature/example"})["allowed"])
-        self.assertTrue(run_engine("bash", {"command": "git push origin feature/main-fix"})["allowed"])
+        for command in (
+            "git push origin main",
+            "git push origin HEAD:refs/heads/main",
+            "git push origin feature/example",
+            "git push origin feature/main-fix",
+        ):
+            self.assertTrue(run_engine("bash", {"command": command})["allowed"])
         self.assertFalse(run_engine("bash", {"command": "git push"})["allowed"])
 
     def test_linked_worktree_blocks_nested_creation_and_branch_switching(self):
