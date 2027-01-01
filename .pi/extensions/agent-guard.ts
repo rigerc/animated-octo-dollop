@@ -5,6 +5,13 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent"
 
 type GuardResult = { allowed: boolean; reason?: string }
 
+function isLinkedWorktree(root: string): boolean {
+  const gitDir = spawnSync("git", ["rev-parse", "--git-dir"], { cwd: root, encoding: "utf8" })
+  const commonDir = spawnSync("git", ["rev-parse", "--git-common-dir"], { cwd: root, encoding: "utf8" })
+  if (gitDir.status !== 0 || commonDir.status !== 0) return true
+  return resolve(root, gitDir.stdout.trim()) !== resolve(root, commonDir.stdout.trim())
+}
+
 export default function agentGuard(pi: ExtensionAPI) {
   let repositoryRoot = ""
   let startupContext = ""
@@ -32,9 +39,12 @@ export default function agentGuard(pi: ExtensionAPI) {
     const beadsContext = beads.error || beads.status !== 0
       ? "Beads startup detection failed. Tell the user the Beads state could not be determined; do not run bd init until the existing workspace has been diagnosed. " + (beads.stderr || beads.error?.message || "")
       : beads.stdout.trim() || beads.stderr.trim()
-    const impeccableInstalled = existsSync(resolve(repositoryRoot, ".impeccable"))
+    const inWorktree = isLinkedWorktree(repositoryRoot)
+    const impeccableInstalled = !inWorktree && existsSync(resolve(repositoryRoot, ".impeccable"))
     let designContext: string
-    if (impeccableInstalled) {
+    if (inWorktree) {
+      designContext = "This is a linked Git worktree. Do not recommend or run Impeccable installation here; perform project setup only from the primary checkout."
+    } else if (impeccableInstalled) {
       const check = spawnSync("npx", ["-y", "impeccable@latest", "check"], { cwd: repositoryRoot, encoding: "utf8" })
       designContext = check.error || check.status !== 0
         ? "Impeccable update check failed; inspect the CLI output before retrying. " + (check.stderr || check.error?.message || "")
@@ -52,7 +62,7 @@ export default function agentGuard(pi: ExtensionAPI) {
     if (startupContext) {
       event.systemPromptOptions.appendSystemPrompt +=
         "\n\nShared startup status and required agent behavior:\n" + startupContext +
-        "\nFollow AGENTS.md for Beads and Impeccable. Recommend Beads initialization when instructed and offer to run it only after explicit approval. For UI work, recommend Impeccable when missing; offer install only after approval. Never run setup or enable hooks automatically."
+        "\nFollow AGENTS.md for Beads and Impeccable. Recommend Beads initialization when instructed and offer to run it only after explicit approval. For UI work, recommend Impeccable only from the primary checkout when missing; never recommend or run its installation from a linked worktree. Never run setup or enable hooks automatically."
     }
   })
 

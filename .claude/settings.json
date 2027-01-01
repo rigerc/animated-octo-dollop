@@ -15,7 +15,7 @@
           },
           {
             "type": "command",
-            "command": "if [ -d .impeccable ]; then out=$(npx -y impeccable@latest check 2>&1); status=$?; printf '%s\\n' \"$out\"; case \"$out\" in *\"Impeccable is not installed in this project.\"*) printf '%s\\n' \"For UI work, suggest: npx -y impeccable@latest install --scope=project --providers=pi,opencode,codex,claude -y (run only after user approval).\";; esac; exit \"$status\"; else echo 'Impeccable is not detected (.impeccable/ is absent). For UI work, suggest npx -y impeccable@latest install --scope=project --providers=pi,opencode,codex,claude -y; run only after user approval.'; fi",
+            "command": "git_dir=$(git rev-parse --git-dir 2>/dev/null) || exit 0; common_dir=$(git rev-parse --git-common-dir 2>/dev/null) || exit 0; if [ \"$git_dir\" != \"$common_dir\" ]; then echo 'Impeccable setup is skipped in linked Git worktrees; run project setup from the primary checkout.'; exit 0; fi; if [ -d .impeccable ]; then out=$(npx -y impeccable@latest check 2>&1); status=$?; printf '%s\\n' \"$out\"; case \"$out\" in *\"Impeccable is not installed in this project.\"*) printf '%s\\n' \"For UI work, suggest: npx -y impeccable@latest install --scope=project --providers=pi,opencode,codex,claude -y (run only after user approval).\";; esac; exit \"$status\"; else echo 'Impeccable is not detected (.impeccable/ is absent). For UI work, suggest npx -y impeccable@latest install --scope=project --providers=pi,opencode,codex,claude -y; run only after user approval.'; fi",
             "timeout": 30
           }
         ]

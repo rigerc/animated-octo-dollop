@@ -45,8 +45,9 @@ At session start, use the output from `scripts/beads_startup.py` as the workspac
 
 ## Impeccable design tooling (all agents)
 
-- For frontend/UI work, check whether the project contains an `.impeccable/` directory. If present, run `npx -y impeccable@latest check` at startup. This is read-only: it reports whether the project has an Impeccable skill installation and whether updates are available; it does not install or update. If it reports that Impeccable is not installed, recommend the install command below.
-- If `.impeccable/` is absent and UI work is relevant, explain the benefit and recommend `npx -y impeccable@latest install --scope=project --providers=pi,opencode,codex,claude -y`. Offer to run it, but execute only after explicit user approval.
+- Impeccable setup is primary-checkout-only. First detect whether the current checkout is a linked Git worktree by comparing `git rev-parse --git-dir` with `git rev-parse --git-common-dir`. If they differ, never recommend, offer, or run Impeccable installation, and skip its startup check.
+- From the primary checkout only, for frontend/UI work, check whether the project contains an `.impeccable/` directory. If present, run `npx -y impeccable@latest check` at startup. This is read-only: it reports whether the project has an Impeccable skill installation and whether updates are available; it does not install or update. If it reports that Impeccable is not installed, recommend the install command below.
+- If `.impeccable/` is absent and UI work is relevant in the primary checkout, explain the benefit and recommend `npx -y impeccable@latest install --scope=project --providers=pi,opencode,codex,claude -y`. Offer to run it, but execute only after explicit user approval.
 - Do not add a harness-owned Impeccable skill, wrapper, or custom detector. The official installer owns provider-specific integration and its skill/hooks.
 - After installation, reload/restart the coding tool if required, then run `/impeccable init` (Codex: `$impeccable init`) with user participation. Enable automatic checks only after explaining hook/trust requirements and receiving approval (`/impeccable hooks on`).
 - The Impeccable CLI contract specifies Node.js 22.18.0 or later. Check `node --version` if the CLI cannot run.
