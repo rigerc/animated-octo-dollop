@@ -25,6 +25,11 @@ class TestBootstrap(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("project=__PROJECT_NAME__ prefix=__BEAD_PREFIX__\n",
                                 encoding="utf-8")
+        for rel in bootstrap.REQUIRED_FILES:
+            required = root / rel
+            if not required.is_file():
+                required.parent.mkdir(parents=True, exist_ok=True)
+                required.write_text("required harness asset\n", encoding="utf-8")
         return root
 
     def test_overlay_preserves_existing_files_and_renders_project_values(self):
