@@ -1,5 +1,7 @@
 """Unit tests for scripts/bootstrap.py."""
 from __future__ import annotations
+
+import json
 import sys
 import tempfile
 import unittest
@@ -10,49 +12,65 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 import bootstrap  # noqa: E402
 
-class TestBootstrap(unittest.TestCase):
-    def test_minimal_preset_overlays_without_clobbering_existing(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            target = Path(tmpdir)
-            (target / "AGENTS.md").write_text("# Custom Existing\n", encoding="utf-8")
-            copied, skipped = bootstrap.bootstrap_project(target=target, project_name="Solar App", preset="minimal")
-            self.assertIn("AGENTS.md", skipped)
-            self.assertEqual((target / "AGENTS.md").read_text(encoding="utf-8"), "# Custom Existing\n")
-            self.assertIn("CLAUDE.md", copied)
-            self.assertIn("t3.json", copied)
-            self.assertTrue((target / "t3.json").is_file())
-            self.assertTrue((target / "scripts" / "t3_worktree_setup.py").is_file())
-            self.assertTrue((target / ".claude" / "settings.json").is_file())
-            self.assertTrue((target / "scripts" / "claude_code_guard.py").is_file())
-            self.assertTrue((target / "scripts" / "agent_guard.py").is_file())
-            self.assertTrue((target / "scripts" / "codex_pre_tool_use.py").is_file())
-            self.assertTrue((target / ".pi" / "extensions" / "agent-guard.ts").is_file())
-            self.assertTrue((target / ".opencode" / "plugins" / "agent-guard.ts").is_file())
-            self.assertTrue((target / ".codex" / "hooks.json").is_file())
-            self.assertTrue((target / "opencode.json").is_file())
 
-    def test_fastapi_react_postgres_preset_stamps_all_layers(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            target = Path(tmpdir)
-            copied, skipped = bootstrap.bootstrap_project(target=target, project_name="Orbit Tracker", bead_prefix="orbit", preset="fastapi-react-postgres")
+class TestBootstrap(unittest.TestCase):
+    def _starter(self, root: Path) -> Path:
+        for rel in bootstrap.CORE_PATHS:
+            path = root / rel
+            if rel in {".codex", ".opencode", ".claude", ".pi", ".agents/agents",
+                       ".agents/skills"}:
+                path.mkdir(parents=True, exist_ok=True)
+                (path / "sample.txt").write_text("sample", encoding="utf-8")
+            else:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("project=__PROJECT_NAME__ prefix=__BEAD_PREFIX__\n",
+                                encoding="utf-8")
+        return root
+
+    def test_overlay_preserves_existing_files_and_renders_project_values(self):
+        with tempfile.TemporaryDirectory() as source, tempfile.TemporaryDirectory() as target:
+            starter = self._starter(Path(source))
+            target_root = Path(target)
+            (target_root / "AGENTS.md").write_text("# Custom\n", encoding="utf-8")
+            copied, skipped = bootstrap.bootstrap_project(
+                target=target_root, project_name="Solar App",
+                starter_root=starter,
+            )
+            self.assertIn("AGENTS.md", skipped)
+            self.assertEqual((target_root / "AGENTS.md").read_text(), "# Custom\n")
+            self.assertIn("CLAUDE.md", copied)
+            self.assertIn(bootstrap.HARNESS_MARKER, copied)
+            self.assertIn("Solar App", (target_root / "CLAUDE.md").read_text())
+            self.assertTrue((target_root / ".claude" / "sample.txt").is_file())
+            marker = json.loads((target_root / bootstrap.HARNESS_MARKER).read_text())
+            self.assertEqual(marker["project_name"], "Solar App")
+            self.assertEqual(marker["bead_prefix"], "solar-app")
+
+    def test_template_clone_marks_existing_harness_ready(self):
+        with tempfile.TemporaryDirectory() as source:
+            starter = self._starter(Path(source))
+            copied, skipped = bootstrap.bootstrap_project(
+                target=starter, project_name="Template Clone",
+                starter_root=starter, if_needed=True,
+            )
             self.assertEqual(skipped, [])
-            self.assertGreater(len(copied), 15)
-            for expected in (
-                "api/AGENTS.md", "api/main.py", "api/scripts/export_openapi.py",
-                "api/scripts/run_tests.py", "api/tests/test_openapi_contract.py",
-                "api/requirements.txt", "api/constraints.txt", "api/Dockerfile",
-                "web/AGENTS.md", "web/package.json", "web/Dockerfile",
-                "db/AGENTS.md", "db/migrations/001_init.sql", "infra/AGENTS.md",
-                "infra/docker-compose.yml", "infra/.env.example",
-                ".agents/rules/backend.md", ".agents/rules/frontend.md",
-                ".agents/rules/database.md", ".agents/rules/infra.md",
-            ):
-                self.assertTrue((target / expected).is_file(), f"Missing {expected}")
-            main_py = (target / "api" / "main.py").read_text(encoding="utf-8")
-            self.assertIn("Orbit Tracker", main_py)
-            self.assertNotIn("__PROJECT_NAME__", main_py)
-            compose = (target / "infra" / "docker-compose.yml").read_text(encoding="utf-8")
-            self.assertIn("name: orbit-tracker", compose)
+            self.assertEqual(copied, [bootstrap.HARNESS_MARKER])
+            self.assertTrue((starter / bootstrap.HARNESS_MARKER).is_file())
+            copied_again, skipped_again = bootstrap.bootstrap_project(
+                target=starter, project_name="Template Clone",
+                starter_root=starter, if_needed=True,
+            )
+            self.assertEqual((copied_again, skipped_again), ([], []))
+
+    def test_self_bootstrap_fails_if_checked_in_assets_are_missing(self):
+        with tempfile.TemporaryDirectory() as source:
+            starter = Path(source)
+            (starter / "AGENTS.md").write_text("only one file", encoding="utf-8")
+            with self.assertRaises(FileNotFoundError):
+                bootstrap.bootstrap_project(
+                    target=starter, starter_root=starter, if_needed=True,
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
