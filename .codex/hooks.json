@@ -39,7 +39,7 @@
             "type": "command"
           },
           {
-            "command": "if [ -d .impeccable ]; then npx -y impeccable@latest check; else printf \\"%s\n\\" \\"Impeccable is not detected. For UI work, suggest: npx -y impeccable@latest install --scope=project -y (run only after user approval).\\"; fi",
+            "command": "if [ -d .impeccable ]; then npx -y impeccable@latest check; else echo 'Impeccable is not detected. For UI work, suggest npx -y impeccable@latest install --scope=project -y; run only after user approval.'; fi",
             "statusMessage": "Checking Impeccable design tooling",
             "type": "command",
             "timeout": 30
