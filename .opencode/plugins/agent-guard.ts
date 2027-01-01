@@ -5,6 +5,13 @@ import { Plugin } from "@opencode/plugin"
 
 type GuardResult = { allowed: boolean; reason?: string }
 
+function isLinkedWorktree(root: string): boolean {
+  const gitDir = spawnSync("git", ["rev-parse", "--git-dir"], { cwd: root, encoding: "utf8" })
+  const commonDir = spawnSync("git", ["rev-parse", "--git-common-dir"], { cwd: root, encoding: "utf8" })
+  if (gitDir.status !== 0 || commonDir.status !== 0) return false
+  return resolve(root, gitDir.stdout.trim()) !== resolve(root, commonDir.stdout.trim())
+}
+
 export default Plugin.define({
   id: "agent-harness-guard",
   async setup(ctx) {
@@ -53,9 +60,12 @@ export default Plugin.define({
     const beadsContext = beads.error || beads.status !== 0
       ? "Beads startup detection failed; diagnose before considering bd init. " + (beads.stderr || beads.error?.message || "")
       : beads.stdout.trim() || beads.stderr.trim()
-    const impeccableInstalled = existsSync(resolve(root, ".impeccable"))
+    const inWorktree = isLinkedWorktree(root)
+    const impeccableInstalled = !inWorktree && existsSync(resolve(root, ".impeccable"))
     let designContext: string
-    if (impeccableInstalled) {
+    if (inWorktree) {
+      designContext = "This is a linked Git worktree. Do not recommend or run Impeccable installation here; perform project setup only from the primary checkout."
+    } else if (impeccableInstalled) {
       const check = spawnSync("npx", ["-y", "impeccable@latest", "check"], { cwd: root, encoding: "utf8" })
       designContext = check.error || check.status !== 0
         ? "Impeccable update check failed; inspect the CLI output before retrying. " + (check.stderr || check.error?.message || "")
