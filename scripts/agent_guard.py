@@ -63,6 +63,22 @@ def _is_linked_worktree(cwd: Path) -> bool:
     return False
 
 
+# Narrow command heuristics: block catastrophic targets and obvious credential
+# disclosure, while allowing ordinary cleanup and non-secret environment use.
+_DANGEROUS_COMMANDS = (
+    re.compile(
+        r"\brm\s+(?:-[a-z]+\s+)*-[a-z]*(?:r[a-z]*f|f[a-z]*r)[a-z]*\s+"
+        r"(?:--\s+)?[\"']?(?:/|~|\$HOME|\.{1,2}|\*)/?\*?[\"']?(?=\s|;|&|\||$)",
+        re.IGNORECASE,
+    ),
+    re.compile(r"\bDROP\s+(?:TABLE|DATABASE)\b", re.IGNORECASE),
+)
+_SECRET_OUTPUT_COMMANDS = (
+    re.compile(r"\bprintenv\s+[A-Z0-9_]*(?:KEY|SECRET|TOKEN|PASSWORD)\b"),
+    re.compile(r"\becho\s+[^|;&]*\$\{?[A-Z0-9_]*(?:KEY|SECRET|TOKEN|PASSWORD)\b"),
+)
+
+
 def _command_denial(command: str, cwd: Path) -> str | None:
     linked_worktree = _is_linked_worktree(cwd)
     if re.search(r"\bgit\s+worktree\s+add\b", command) and linked_worktree:
@@ -71,6 +87,12 @@ def _command_denial(command: str, cwd: Path) -> str | None:
         return "Do not switch branches inside a T3-managed linked worktree; create or select a different T3 thread."
     if re.search(r"\bgit\s+push\s*$", command):
         return "Bare git push is blocked; explicitly target a feature branch."
+    for pattern in _DANGEROUS_COMMANDS:
+        if pattern.search(command):
+            return "Potentially destructive command blocked; use a narrowly scoped target and request explicit approval for destructive operations."
+    for pattern in _SECRET_OUTPUT_COMMANDS:
+        if pattern.search(command):
+            return "Command may disclose a credential through environment output; read secrets through the application's approved configuration path."
     if re.search(r"\b(?:docker\s+compose\s+(?:up|down|stop|restart)|make\s+(?:dev|stop|api|app))\b", command):
         return "Starting, stopping, or restarting a live instance requires explicit approval."
 
