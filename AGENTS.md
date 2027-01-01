@@ -34,6 +34,8 @@ Place area-specific rules in directory-level `AGENTS.md` files (loaded automatic
 - Never share `node_modules` across worktrees. Use `scripts/guard_node_modules.py`; T3 Code runs `scripts/t3_worktree_setup.py` on worktree creation to install npm dependencies only when a committed lockfile exists.
 - Do not start, stop, or restart a live running application stack (`docker compose up/down/stop/restart`, `make dev/stop`, dev servers) without explicit approval.
 - Never manually edit `.beads/**` or `.dolt/**` — use the `bd` CLI exclusively.
+- **Shared Beads workspace:** linked Git worktrees in the same repository normally use the primary repository's shared `.beads` workspace. Initialize once from the primary checkout; do not run `bd init` per worktree or create per-worktree databases by default. `BEADS_DIR`, `.beads/redirect`, and a worktree-local database with metadata can override discovery, so inspect workspace selection before changing configuration or cleaning up unexpected `.beads` directories.
+- **Dolt synchronization:** local linked worktrees share issue state directly; they do not need `bd dolt pull/push` merely because a worktree was created. Use `bd dolt pull` / `bd dolt push` for configured cross-clone or cross-machine synchronization, and synchronize frequently for genuine multi-writer workflows. Coordinate issue ownership to prevent duplicate work.
 
 ## 5. Review, PR Threads & Quality Gates
 
