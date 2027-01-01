@@ -2,7 +2,7 @@
 
 A project-scoped multi-agent engineering harness for **Claude Code**, **Codex CLI**, **OpenCode**, **Pi**, **T3 Code**, **Beads**, and **Impeccable** design tooling.
 
-Use this repository as a GitHub template, or overlay its harness onto an existing repository with `scripts/bootstrap.py`. No global agent configuration or network access is required at agent startup.
+Use this repository as a GitHub template, or overlay its harness onto an existing repository with `scripts/bootstrap.py`. No global agent configuration or automatic installation is performed at startup; when `.impeccable/` exists, the agent runs the official CLI update check.
 
 ## What is included
 
