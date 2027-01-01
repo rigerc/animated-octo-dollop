@@ -242,7 +242,7 @@ def main() -> int:
     print(f"  cd {args.target}")
     print("  make hooks")
     print(f"  bd init --prefix {prefix}")
-    print("  make test-claude-guard")
+    print("  make test-agent-guards")
     print("  T3 Code: open this repo as a project; new threads default to isolated worktrees")
     return 0
 
