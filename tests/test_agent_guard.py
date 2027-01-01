@@ -39,15 +39,11 @@ class TestSharedAgentGuard(unittest.TestCase):
         self.assertFalse(run_engine("bash", {"command": "echo bad > .beads/issues.json"})["allowed"])
 
     def test_apply_patch_paths_are_checked(self):
-        patch = "*** Begin Patch\n*** Update File: .beads/issues.json\n@@\n-old\n+new\n*** End Patch"
+        patch = "*** Begin Patch\\n*** Update File: .beads/issues.json\\n@@\\n-old\\n+new\\n*** End Patch"
         self.assertFalse(run_engine("apply_patch", {"command": patch})["allowed"])
 
     def test_main_push_allowed_but_bare_push_and_live_service_operations_blocked(self):
-        for command in (
-            "docker compose down",
-            "make dev",
-            "make api",
-        ):
+        for command in ("docker compose down", "make dev", "make api"):
             self.assertFalse(run_engine("bash", {"command": command})["allowed"])
         for command in (
             "git push origin main",
@@ -57,6 +53,48 @@ class TestSharedAgentGuard(unittest.TestCase):
         ):
             self.assertTrue(run_engine("bash", {"command": command})["allowed"])
         self.assertFalse(run_engine("bash", {"command": "git push"})["allowed"])
+
+    def test_catastrophic_deletion_and_database_commands_are_blocked(self):
+        for command in (
+            "rm -rf /",
+            "rm -fr /*",
+            "rm -rf ~",
+            'rm -rf "$HOME"',
+            "rm -rf *",
+            "cd build && rm -rf .",
+            "sudo rm -rf / --no-preserve-root",
+            'psql -c "drop database production"',
+            "DROP TABLE users",
+        ):
+            result = run_engine("bash", {"command": command})
+            self.assertFalse(result["allowed"], command)
+            self.assertIn("blocked", result["reason"].lower())
+
+    def test_narrow_cleanup_commands_remain_allowed(self):
+        for command in (
+            "rm -rf build/",
+            "rm -rf /tmp/scratch/out",
+            "rm -rf ./dist node_modules",
+            "rm notes.txt",
+            "git status --short",
+        ):
+            self.assertTrue(run_engine("bash", {"command": command})["allowed"], command)
+
+    def test_environment_credential_disclosure_is_blocked_without_echoing_input(self):
+        for command in (
+            "echo $OPENAI_API_KEY",
+            'echo "${AWS_SECRET_ACCESS_KEY}"',
+            "printenv AWS_SECRET_ACCESS_KEY",
+            "printenv GITHUB_TOKEN",
+        ):
+            result = run_engine("bash", {"command": command})
+            self.assertFalse(result["allowed"], command)
+            self.assertIn("credential", result["reason"].lower())
+            self.assertNotIn(command, result["reason"])
+
+    def test_non_secret_environment_output_remains_allowed(self):
+        for command in ("printenv PATH", 'echo "password reset flow complete"', 'echo "$HOME"'):
+            self.assertTrue(run_engine("bash", {"command": command})["allowed"], command)
 
     def test_linked_worktree_blocks_nested_creation_and_branch_switching(self):
         with tempfile.TemporaryDirectory() as tmp:
