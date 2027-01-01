@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 scripts/bootstrap.py --target . --if-needed",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/bootstrap.py\" --target \"$(git rev-parse --show-toplevel)\" --if-needed",
             "timeout": 15
           },
           {
@@ -22,7 +22,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 scripts/claude_code_guard.py",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/claude_code_guard.py\"",
             "timeout": 10
           }
         ]
