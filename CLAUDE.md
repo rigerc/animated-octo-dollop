@@ -31,3 +31,8 @@ This repository uses a multi-agent engineering harness compatible with Claude Co
 ## Beads
 
 Use `bd` for durable task tracking. Run `bd prime` when context is missing or stale. Check or create the issue before coding, claim work, record verification evidence, and never close unverified work.
+
+- Local linked Git worktrees in this repository normally share the primary repository's `.beads` workspace. Initialize Beads once from the primary checkout; do not run `bd init` in every T3 worktree or create per-worktree databases by default.
+- `BEADS_DIR`, a worktree `.beads/redirect`, or a worktree-local `.beads` database with metadata can override normal discovery. If `bd` appears to use an unexpected workspace, inspect the configuration and preserve any local issue data before changing or deleting it.
+- Local worktrees share Beads issue state directly. Do not run `bd dolt pull/push` just because T3 Code created another local worktree. Use those commands for configured cross-clone/machine synchronization; synchronize frequently for true multi-writer workflows and coordinate issue ownership.
+- See `.agents/skills/feature-worktree/SKILL.md` and the [Beads Git Worktrees Guide](https://beads.gascity.com/reference/worktrees) for discovery and recovery details.
