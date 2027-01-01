@@ -42,7 +42,7 @@ class TestSharedAgentGuard(unittest.TestCase):
         patch = "*** Begin Patch\n*** Update File: .beads/issues.json\n@@\n-old\n+new\n*** End Patch"
         self.assertFalse(run_engine("apply_patch", {"command": patch})["allowed"])
 
-    def test_protected_branch_and_live_service_operations_blocked(self):
+    def test_main_push_allowed_but_bare_push_and_live_service_operations_blocked(self):
         for command in (
             "git push origin main",
             "git push origin HEAD:refs/heads/main",
@@ -52,6 +52,8 @@ class TestSharedAgentGuard(unittest.TestCase):
         ):
             self.assertFalse(run_engine("bash", {"command": command})["allowed"])
         self.assertTrue(run_engine("bash", {"command": "git push origin feature/example"})["allowed"])
+        self.assertTrue(run_engine("bash", {"command": "git push origin feature/main-fix"})["allowed"])
+        self.assertFalse(run_engine("bash", {"command": "git push"})["allowed"])
 
     def test_linked_worktree_blocks_nested_creation_and_branch_switching(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -71,7 +73,7 @@ class TestSharedAgentGuard(unittest.TestCase):
         event = {
             "hook_event_name": "PreToolUse",
             "tool_name": "Bash",
-            "tool_input": {"command": "git push origin main"},
+            "tool_input": {"command": "docker compose down"},
             "cwd": str(ROOT),
         }
         result = subprocess.run(
