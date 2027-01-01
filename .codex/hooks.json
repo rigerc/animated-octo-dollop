@@ -46,6 +46,19 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/codex_pre_tool_use.py\"",
+            "statusMessage": "Checking repository security policy",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

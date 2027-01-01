@@ -2,10 +2,10 @@
 """Bootstrap a new or existing project with agent-harness-starter.
 
 Supports:
-- `minimal` preset: multi-agent harness only (Antigravity, Codex CLI, OpenCode,
+- `minimal` preset: multi-agent harness only (Claude Code, Codex CLI, OpenCode,
   Beads post-merge checker, worktree guard, PR template, pre-commit).
 - `fastapi-react-postgres` preset: full harness plus domain AGENTS.md files,
-  Antigravity glob rules, and FastAPI/OpenAPI/Postgres/React/Docker skeletons.
+  shared domain rules, and FastAPI/OpenAPI/Postgres/React/Docker skeletons.
 """
 from __future__ import annotations
 
@@ -21,29 +21,34 @@ VALID_PRESETS = ("minimal", "fastapi-react-postgres")
 
 CORE_PATHS = (
     "AGENTS.md",
+    "CLAUDE.md",
     ".gitignore",
     ".pre-commit-config.yaml",
     "Makefile",
+    "t3.json",
     "opencode.json",
     ".codex",
     ".opencode",
-    ".agents/hooks.json",
-    ".agents/hooks/policy.json",
-    ".agents/hooks/session_start_beads.py",
-    ".agents/hooks/pre_tool_guard.py",
-    ".agents/hooks/tests/test_hooks.py",
+    ".claude",
+    ".pi",
     ".agents/agents",
     ".agents/skills",
     ".github/pull_request_template.md",
     "githooks/post-merge",
+    "scripts/claude_code_guard.py",
+    "scripts/agent_guard.py",
+    "scripts/codex_pre_tool_use.py",
+    "scripts/t3_worktree_setup.py",
     "scripts/post_merge_beads.py",
     "scripts/guard_node_modules.py",
 )
 
 EXECUTABLE_REL_PATHS = frozenset(
     {
-        ".agents/hooks/session_start_beads.py",
-        ".agents/hooks/pre_tool_guard.py",
+        "scripts/claude_code_guard.py",
+        "scripts/agent_guard.py",
+        "scripts/codex_pre_tool_use.py",
+        "scripts/t3_worktree_setup.py",
         "githooks/post-merge",
         "scripts/post_merge_beads.py",
         "scripts/guard_node_modules.py",
@@ -237,7 +242,8 @@ def main() -> int:
     print(f"  cd {args.target}")
     print("  make hooks")
     print(f"  bd init --prefix {prefix}")
-    print("  make test-hooks")
+    print("  make test-agent-guards")
+    print("  T3 Code: open this repo as a project; new threads default to isolated worktrees")
     return 0
 
 
