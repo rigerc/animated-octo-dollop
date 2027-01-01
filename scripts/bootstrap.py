@@ -237,7 +237,7 @@ def main() -> int:
     print(f"  cd {args.target}")
     print("  make hooks")
     print(f"  bd init --prefix {prefix}")
-    print("  make test-hooks")
+    print("  make test-claude-guard")
     return 0
 
 
