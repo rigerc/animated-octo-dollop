@@ -10,7 +10,7 @@ Use this skill for frontend/UI implementation and review. Impeccable supports ma
 ## Check and install
 
 1. Run python3 scripts/impeccable_tooling.py --status. This is a local, read-only check.
-2. If absent and the task involves UI, explain that Impeccable adds reusable design commands, product/design context, and deterministic UI checks. Recommend npx impeccable install and offer to run python3 scripts/impeccable_tooling.py --install.
+2. If absent and the task involves UI, explain that Impeccable adds reusable design commands, product/design context, and deterministic UI checks. Recommend npx -y impeccable install and offer to run python3 scripts/impeccable_tooling.py --install.
 3. Never install without explicit user approval. The installer is interactive and asks which coding tool/provider to target and whether to install at project or user scope. Do not pass --force; preserve existing skills.
 4. Reload/restart the coding tool if requested by the installer.
 5. Check for updates with python3 scripts/impeccable_tooling.py --check; update with --update only after user approval.

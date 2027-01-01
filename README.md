@@ -19,7 +19,7 @@ Use this repository as a GitHub template, or overlay its harness onto an existin
 1. Create a repository using this template and clone it.
 2. Open the repository with Claude Code, Codex CLI, OpenCode, or Pi. Its project-scoped startup hook verifies the checked-in harness and writes `.agent-harness.json` once.
 3. If your workflow uses Beads, the agent checks the `bd` CLI and workspace separately. If the CLI is installed but no workspace exists, it recommends `bd init --prefix my-app` and offers to run it after your confirmation. Initialization is never automatic.
-4. For frontend/UI work, check Impeccable with `make impeccable-status`. If absent, the agent recommends `npx impeccable install` and offers to run the interactive provider-aware installer after approval. After install/reload, run `/impeccable init` (Codex: `$impeccable init`) and optionally `/impeccable document`; enable hooks only with approval.
+4. For frontend/UI work, check Impeccable with `make impeccable-status`. If absent, the agent recommends `npx -y impeccable install` and offers to run the interactive provider-aware installer after approval. After install/reload, run `/impeccable init` (Codex: `$impeccable init`) and optionally `/impeccable document`; enable hooks only with approval.
 5. Activate the optional Git post-merge hook: `make hooks`.
 6. Run `make check`.
 

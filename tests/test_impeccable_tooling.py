@@ -51,7 +51,7 @@ class TestImpeccableTooling(unittest.TestCase):
                     Result(stdout="v22.0.0"), Result(returncode=0)
                 ]) as run:
                     self.assertEqual(impeccable_tooling.run_cli(Path(directory), ["install"]), 0)
-            self.assertEqual(run.call_args_list[1].args[0], ["/usr/bin/npx", "--yes", "impeccable@latest", "install"])
+            self.assertEqual(run.call_args_list[1].args[0], ["/usr/bin/npx", "-y", "impeccable", "install"])
             self.assertEqual(run.call_args_list[1].kwargs["cwd"], Path(directory))
 
     def test_check_action_maps_to_official_cli(self):
@@ -61,7 +61,7 @@ class TestImpeccableTooling(unittest.TestCase):
                     Result(stdout="v22.0.0"), Result(returncode=0)
                 ]) as run:
                     self.assertEqual(impeccable_tooling.run_cli(Path(directory), ["check"]), 0)
-            self.assertEqual(run.call_args_list[1].args[0], ["/usr/bin/npx", "--yes", "impeccable@latest", "check"])
+            self.assertEqual(run.call_args_list[1].args[0], ["/usr/bin/npx", "-y", "impeccable", "check"])
 
     def test_old_node_blocks_mutating_command(self):
         with tempfile.TemporaryDirectory() as directory:

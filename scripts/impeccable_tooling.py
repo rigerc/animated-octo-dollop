@@ -56,7 +56,7 @@ def status(root: Path) -> int:
     print(
         "Impeccable is not installed in this project. For frontend/UI work, tell the user "
         "what it provides (design commands, project context, and deterministic UI anti-pattern checks), "
-        "recommend npx impeccable install, and offer to run it after explicit approval. "
+        "recommend npx -y impeccable install, and offer to run it after explicit approval. "
         "Do not install automatically. The installer supports project or user scope and selects "
         "the provider build for the chosen coding agent."
     )
@@ -81,7 +81,7 @@ def run_cli(root: Path, command: list[str]) -> int:
     if version is None or version < (18, 19, 0):
         print("Impeccable requires Node.js 18.19.0 or later.")
         return 1
-    result = subprocess.run([npx, "--yes", "impeccable@latest", *command], cwd=root, check=False)
+    result = subprocess.run([npx, "-y", "impeccable", *command], cwd=root, check=False)
     return result.returncode
 
 
