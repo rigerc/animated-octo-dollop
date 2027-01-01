@@ -19,7 +19,7 @@ Use this repository as a GitHub template, or overlay its harness onto an existin
 1. Create a repository using this template and clone it.
 2. Open the repository with Claude Code, Codex CLI, OpenCode, or Pi. Its project-scoped startup hook verifies the checked-in harness and writes `.agent-harness.json` once.
 3. If your workflow uses Beads, the agent checks the `bd` CLI and workspace separately. If the CLI is installed but no workspace exists, it recommends `bd init --prefix my-app` and offers to run it after your confirmation. Initialization is never automatic.
-4. For frontend/UI work, the agent checks for `.impeccable/`. If absent, it recommends `npx -y impeccable@latest install --scope=project --providers=pi,opencode,codex,claude -y` and offers to run it after approval. If present, it runs `npx -y impeccable@latest check`, a read-only check for installation and update availability. If the CLI reports no project installation, the agent recommends the project install command. The Impeccable CLI requires Node.js 22.18.0 or later. After install/reload, run `/impeccable init` (Codex: `$impeccable init`).
+4. For frontend/UI work from the primary checkout, the agent checks for `.impeccable/`. If absent, it recommends `npx -y impeccable@latest install --scope=project --providers=pi,opencode,codex,claude -y` and offers to run it after approval. If present, it runs `npx -y impeccable@latest check`, a read-only check for installation and update availability. If the CLI reports no project installation, the agent recommends the project install command. Impeccable checks and install recommendations are always skipped in linked Git worktrees. The Impeccable CLI requires Node.js 22.18.0 or later. After install/reload, run `/impeccable init` (Codex: `$impeccable init`).
 5. Activate the optional Git post-merge hook: `make hooks`.
 6. Run `make check`.
 
@@ -51,13 +51,13 @@ All four native integrations use repository-local files and execute from the Git
 
 ## Impeccable design workflow
 
-At startup, agents check only for the project-local `.impeccable/` directory. If present, they run the read-only CLI check (it reports update availability but does not install or update):
+Impeccable startup checks and installation recommendations run only from the primary checkout, never from a linked Git worktree. Adapters detect worktrees by comparing `git rev-parse --git-dir` and `git rev-parse --git-common-dir`. In the primary checkout, agents check only for the project-local `.impeccable/` directory. If present, they run the read-only CLI check (it reports update availability but does not install or update):
 
 ```bash
 npx -y impeccable@latest check
 ```
 
-If absent and frontend/UI work is relevant, recommend this project-scoped, non-interactive install and offer to run it after explicit approval:
+If absent and frontend/UI work is relevant in the primary checkout, recommend this project-scoped, non-interactive install and offer to run it after explicit approval:
 
 ```bash
 npx -y impeccable@latest install --scope=project --providers=pi,opencode,codex,claude -y
