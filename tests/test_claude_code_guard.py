@@ -28,8 +28,9 @@ class TestClaudeCodeGuard(unittest.TestCase):
         self.assertEqual(run_hook("Edit", {"file_path": ".beads/issues.json"}).returncode, 2)
         self.assertEqual(run_hook("Read", {"file_path": ".beads/issues.json"}).returncode, 0)
 
-    def test_blocks_main_push_and_live_lifecycle(self):
-        for command in ("git push origin main", "docker compose down", "make dev"):
+    def test_allows_main_push_and_blocks_live_lifecycle(self):
+        self.assertEqual(run_hook("Bash", {"command": "git push origin main"}).returncode, 0)
+        for command in ("docker compose down", "make dev"):
             self.assertEqual(run_hook("Bash", {"command": command}).returncode, 2)
 
     def test_blocks_nested_worktree_creation_from_linked_checkout(self):
