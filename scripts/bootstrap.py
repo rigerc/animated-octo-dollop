@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Bootstrap a repository with the shared multi-agent agent harness.
+"""Install or verify the project-scoped multi-agent harness.
 
-Existing files are preserved unless --force is supplied. Startup hooks use
---if-needed and a marker file to make initialization idempotent.
+Run from a template clone to verify its checked-in harness, or from the
+starter checkout with --target to overlay the harness onto another repository.
+Existing target files are preserved unless --force is supplied.
 """
 from __future__ import annotations
 
@@ -72,7 +73,7 @@ def _copy_file(src: Path, dst: Path, *, project_name: str, bead_prefix: str,
 
 def _copy_tree(src_root: Path, dst_root: Path, *, project_name: str,
                bead_prefix: str, force: bool, copied: list[str],
-               skipped: list[str], base_rel: Path = Path(".")) -> None:
+               skipped: list[str], base_rel: Path) -> None:
     for item in sorted(src_root.rglob("*")):
         if not item.is_file() or "__pycache__" in item.parts:
             continue
@@ -82,13 +83,28 @@ def _copy_tree(src_root: Path, dst_root: Path, *, project_name: str,
                    rel_posix=rel.as_posix(), copied=copied, skipped=skipped)
 
 
-def bootstrap_project(*, target: Path, project_name: str,
+def _write_marker(target: Path, project_name: str, bead_prefix: str) -> None:
+    payload = {
+        "harness": "agent-harness-starter",
+        "version": HARNESS_VERSION,
+        "project_name": project_name,
+        "bead_prefix": bead_prefix,
+    }
+    (target / HARNESS_MARKER).write_text(
+        json.dumps(payload, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+def bootstrap_project(*, target: Path, project_name: str | None = None,
                       bead_prefix: str | None = None, force: bool = False,
                       if_needed: bool = False,
                       starter_root: Path = STARTER_ROOT) -> tuple[list[str], list[str]]:
-    resolved_prefix = slugify(bead_prefix or project_name)
     target_root = target.resolve()
     starter = starter_root.resolve()
+    resolved_name = (project_name or target_root.name).strip()
+    if not resolved_name:
+        raise ValueError("Project name cannot be empty.")
+    resolved_prefix = slugify(bead_prefix or resolved_name)
     target_root.mkdir(parents=True, exist_ok=True)
     marker = target_root / HARNESS_MARKER
     if if_needed and marker.is_file():
@@ -96,39 +112,40 @@ def bootstrap_project(*, target: Path, project_name: str,
 
     copied: list[str] = []
     skipped: list[str] = []
-    same_dir = target_root == starter
-    if not same_dir:
+    if target_root == starter:
+        missing = [rel for rel in CORE_PATHS if not (starter / rel).exists()]
+        if missing:
+            raise FileNotFoundError(
+                "This project is missing checked-in harness assets and cannot "
+                "self-repair from a template clone: " + ", ".join(missing)
+            )
+    else:
         for rel_str in CORE_PATHS:
             src = starter / rel_str
             if not src.exists():
-                continue
+                raise FileNotFoundError(f"Starter harness asset is missing: {src}")
             if src.is_dir():
-                _copy_tree(src, target_root, project_name=project_name,
+                _copy_tree(src, target_root, project_name=resolved_name,
                            bead_prefix=resolved_prefix, force=force,
                            copied=copied, skipped=skipped, base_rel=Path(rel_str))
             else:
-                _copy_file(src, target_root / rel_str, project_name=project_name,
+                _copy_file(src, target_root / rel_str, project_name=resolved_name,
                            bead_prefix=resolved_prefix, force=force,
                            rel_posix=rel_str, copied=copied, skipped=skipped)
-        marker_payload = {
-            "harness": "agent-harness-starter",
-            "version": HARNESS_VERSION,
-            "project_name": project_name,
-            "bead_prefix": resolved_prefix,
-        }
-        marker.write_text(json.dumps(marker_payload, indent=2) + "\n", encoding="utf-8")
-        copied.append(HARNESS_MARKER)
+
+    _write_marker(target_root, resolved_name, resolved_prefix)
+    copied.append(HARNESS_MARKER)
     return copied, skipped
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", type=Path, required=True,
-                        help="Target project directory.")
-    parser.add_argument("--project-name", required=True,
-                        help="Human-readable or slug project name.")
+    parser.add_argument("--target", type=Path, default=Path("."),
+                        help="Target project directory (defaults to the current repository).")
+    parser.add_argument("--project-name", default=None,
+                        help="Project name (defaults to the target directory name).")
     parser.add_argument("--bead-prefix", default=None,
-                        help="Beads issue prefix (defaults to project name).")
+                        help="Beads issue prefix (defaults to the project name).")
     parser.add_argument("--if-needed", action="store_true",
                         help="Do nothing when .agent-harness.json already exists.")
     parser.add_argument("--force", action="store_true",
@@ -138,20 +155,13 @@ def main() -> int:
         target=args.target, project_name=args.project_name,
         bead_prefix=args.bead_prefix, force=args.force, if_needed=args.if_needed,
     )
-    prefix = slugify(args.bead_prefix or args.project_name)
     if args.if_needed and not copied and not skipped:
         print("Agent harness already initialized; no changes made.")
         return 0
-    print(f"Bootstrapped '{args.project_name}' (bead-prefix={prefix})")
+    print(f"Agent harness ready for '{args.project_name or args.target.resolve().name}'")
     print(f"  Written: {len(copied)} file(s)")
     if skipped:
-        print(f"  Skipped existing: {len(skipped)} file(s) (pass --force to overwrite)")
-    print("Next steps:")
-    print(f"  cd {args.target}")
-    print("  make hooks")
-    print(f"  bd init --prefix {prefix}")
-    print("  make test-agent-guards")
-    print("  T3 Code: open this repo as a project; new threads default to isolated worktrees")
+        print(f"  Preserved existing: {len(skipped)} file(s)")
     return 0
 
 
