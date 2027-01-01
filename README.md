@@ -10,18 +10,18 @@ Use this repository as a GitHub template, or overlay its harness onto an existin
 - **Shared policy engine:** `scripts/agent_guard.py` with native Claude Code, Codex CLI, OpenCode, and Pi adapters.
 - **Project-scoped startup hooks:** each supported agent verifies the checked-in harness on session start by running `scripts/bootstrap.py --target <repo> --if-needed`. A repository-local `.agent-harness.json` marker makes this check idempotent.
 - **T3 Code:** `t3.json` and `scripts/t3_worktree_setup.py` configure isolated worktree threads and lockfile-based dependency setup.
-- **Beads:** lifecycle hooks, session priming, and a post-merge verification reminder.
+- **Beads:** lifecycle hooks, non-mutating startup detection and context priming, and a post-merge verification reminder.
 - **Safety and hygiene:** secret-path protection, Beads/Dolt mutation protection, worktree safety, dependency pinning, and CI checks.
 
 ## Quick start: GitHub template
 
 1. Create a repository using this template and clone it.
 2. Open the repository with Claude Code, Codex CLI, OpenCode, or Pi. Its project-scoped startup hook verifies the checked-in harness and writes `.agent-harness.json` once.
-3. Initialize Beads once in the primary checkout if your workflow uses it: `bd init --prefix my-app`.
+3. If your workflow uses Beads, initialize it once in the primary checkout when prompted: `bd init --prefix my-app`.
 4. Activate the optional Git post-merge hook: `make hooks`.
 5. Run `make check`.
 
-The startup hook is local to this repository. It does not install global settings, clone another repository, or fetch files over the network. If required harness files are missing from a template clone, bootstrap stops with an explicit error rather than silently proceeding with partial policy enforcement.
+The startup hook is local to this repository. It does not install global settings, clone another repository, or fetch files over the network. Beads startup checks for an existing workspace; when none is found, it prints the suggested `bd init` command and does not initialize one automatically. If required harness files are missing from a template clone, bootstrap stops with an explicit error rather than silently proceeding with partial policy enforcement.
 
 ## Overlay onto an existing repository
 
@@ -40,10 +40,10 @@ Use `--force` only when intentionally replacing existing harness files. The boot
 
 ## Agent integrations
 
-- **Claude Code:** `.claude/settings.json` verifies the harness and runs `bd prime` on `SessionStart`; `PreToolUse` delegates to the shared policy engine.
-- **Codex CLI:** `.codex/hooks.json` verifies the harness on `SessionStart`, retains Beads lifecycle hooks, and enforces pre-tool policy. Review and trust project hooks with `/hooks` after changes.
-- **OpenCode:** `.opencode/plugins/agent-guard.ts` verifies the harness during plugin setup and registers the shared pre-tool guard.
-- **Pi:** `.pi/extensions/agent-guard.ts` verifies the harness on `session_start` and registers the shared pre-tool guard.
+- **Claude Code:** `.claude/settings.json` verifies the harness and checks Beads on `SessionStart`; it runs `bd prime` only when a workspace is initialized, otherwise it prints the `bd init` command; `PreToolUse` delegates to the shared policy engine.
+- **Codex CLI:** `.codex/hooks.json` verifies the harness on `SessionStart`, checks/ primes Beads without initializing it, retains Beads lifecycle hooks, and enforces pre-tool policy. Review and trust project hooks with `/hooks` after changes.
+- **OpenCode:** `.opencode/plugins/agent-guard.ts` verifies the harness during plugin setup, checks/ primes Beads without initializing it, and registers the shared pre-tool guard.
+- **Pi:** `.pi/extensions/agent-guard.ts` verifies the harness on `session_start`, checks/ primes Beads without initializing it, and registers the shared pre-tool guard.
 
 All four integrations use repository-local files and execute from the Git root. Keep policy logic in `scripts/agent_guard.py`, not in agent-specific copies.
 
