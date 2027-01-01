@@ -14,7 +14,7 @@ help:
 	@echo "  make test-agent-guards    Run all native agent guard tests"
 	@echo "  make test-scripts  Run starter script unit tests (bootstrap, post-merge, guards)"
 	@echo "  make hygiene       Validate JSON, YAML frontmatter, rule includes, and privacy rules"
-	@echo "  make hooks         Activate repo git hooks (post-merge Beads reminder)"
+	@echo "  make hooks         Re-activate repo git hooks (normally done by bootstrap)"
 	@echo "  make beads-check   Print the post-merge Beads checklist for HEAD..origin/main"
 	@echo "  make worktree-manual SLUG=my-feature  Manual Git fallback (prefer T3 Code New worktree)"
 
