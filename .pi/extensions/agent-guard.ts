@@ -17,6 +17,13 @@ export default function agentGuard(pi: ExtensionAPI) {
       throw new Error("Agent harness guard could not locate the Git root; refusing to start without policy enforcement.")
     }
     repositoryRoot = root.stdout.trim()
+    const bootstrap = spawnSync(process.env.PYTHON ?? "python3", [
+      resolve(repositoryRoot, "scripts/bootstrap.py"),
+      "--target", repositoryRoot, "--if-needed",
+    ], { cwd: repositoryRoot, encoding: "utf8" })
+    if (bootstrap.error || bootstrap.status !== 0) {
+      throw new Error("Agent harness bootstrap failed: " + (bootstrap.stderr || bootstrap.error?.message || "unknown error"))
+    }
     const prime = spawnSync("bd", ["prime"], { cwd: repositoryRoot, encoding: "utf8" })
     beadsContext = prime.status === 0
       ? prime.stdout.trim()
