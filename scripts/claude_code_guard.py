@@ -5,6 +5,7 @@ import json
 import re
 import shlex
 import sys
+from pathlib import Path
 from pathlib import PurePosixPath
 
 def deny(message: str) -> None:
@@ -39,6 +40,8 @@ def main() -> int:
                 deny(reason)
     if tool == "Bash":
         command = str(args.get("command", ""))
+        if re.search(r"\bgit\s+worktree\s+add\b", command) and Path(".git").is_file():
+            deny("This checkout is already a linked worktree; T3 Code manages its worktree. Do not create a nested worktree.")
         if re.search(r"\bgit\s+push\b", command) and re.search(r"(?:\bmain\b|refs/heads/main)", command):
             deny("Pushing to protected branch main is blocked; push a feature branch.")
         if re.search(r"\bgit\s+push\s*$", command):
