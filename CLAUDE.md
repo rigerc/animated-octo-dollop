@@ -17,7 +17,8 @@ This repository uses a multi-agent engineering harness compatible with Claude Co
 - Pin dependencies exactly and avoid floating Docker tags. Run relevant audits when dependencies or security-sensitive paths change.
 - Never push directly to `main`. Work on an isolated feature branch/worktree.
 - Do not start, stop, or restart a live application stack without explicit approval.
-- In T3 Code, use the pre-created thread worktree; never run `git worktree add` or switch branches inside a T3-managed linked checkout. Do not assume its path is `.worktrees/`.\n- Git worktrees isolate files and branches, not shared live database volumes, ports, Docker resources, or external services.
+- In T3 Code, use the pre-created thread worktree; never run `git worktree add` or switch branches inside a T3-managed linked checkout. Do not assume its path is `.worktrees/`.
+- Git worktrees isolate files and branches, not shared live database volumes, ports, Docker resources, or external services.
 
 ## Workflow
 
