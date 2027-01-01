@@ -39,10 +39,10 @@ export default function agentGuard(pi: ExtensionAPI) {
       designContext = check.error || check.status !== 0
         ? "Impeccable update check failed; inspect the CLI output before retrying. " + (check.stderr || check.error?.message || "")
         : check.stdout.includes("Impeccable is not installed in this project.")
-          ? check.stdout.trim() + " For UI work, suggest `npx -y impeccable@latest install --scope=project -y`; run only after explicit user approval."
+          ? check.stdout.trim() + " For UI work, suggest `npx -y impeccable@latest install --scope=project --providers=pi,opencode,codex,claude -y`; run only after explicit user approval."
           : check.stdout.trim() || "Impeccable is installed; the CLI check completed with no update notice."
     } else {
-      designContext = "Impeccable is not detected (.impeccable/ is absent). For UI work, suggest `npx -y impeccable@latest install --scope=project -y`; run only after explicit user approval."
+      designContext = "Impeccable is not detected (.impeccable/ is absent). For UI work, suggest `npx -y impeccable@latest install --scope=project --providers=pi,opencode,codex,claude -y`; run only after explicit user approval."
     }
     startupContext = [beadsContext, designContext].filter(Boolean).join("\n\n")
     if (startupContext && ctx.hasUI) ctx.ui.notify(startupContext, "warning")
