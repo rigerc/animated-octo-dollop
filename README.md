@@ -19,7 +19,7 @@ Use this repository as a GitHub template, or overlay its harness onto an existin
 1. Create a repository using this template and clone it.
 2. Open the repository with Claude Code, Codex CLI, OpenCode, or Pi. Its project-scoped startup hook verifies the checked-in harness and writes `.agent-harness.json` once.
 3. If your workflow uses Beads, the agent checks the `bd` CLI and workspace separately. If the CLI is installed but no workspace exists, it recommends `bd init --prefix my-app` and offers to run it after your confirmation. Initialization is never automatic.
-4. For frontend/UI work, the agent checks for `.impeccable/`. If absent, it recommends `npx -y impeccable@latest install --scope=project -y` and offers to run it after approval. If present, it runs `npx -y impeccable@latest check`, a read-only check for installation and update availability. If the CLI reports no project installation, the agent recommends the project install command. The Impeccable CLI requires Node.js 22.18.0 or later. After install/reload, run `/impeccable init` (Codex: `$impeccable init`).
+4. For frontend/UI work, the agent checks for `.impeccable/`. If absent, it recommends `npx -y impeccable@latest install --scope=project --providers=pi,opencode,codex,claude -y` and offers to run it after approval. If present, it runs `npx -y impeccable@latest check`, a read-only check for installation and update availability. If the CLI reports no project installation, the agent recommends the project install command. The Impeccable CLI requires Node.js 22.18.0 or later. After install/reload, run `/impeccable init` (Codex: `$impeccable init`).
 5. Activate the optional Git post-merge hook: `make hooks`.
 6. Run `make check`.
 
@@ -60,7 +60,7 @@ npx -y impeccable@latest check
 If absent and frontend/UI work is relevant, recommend this project-scoped, non-interactive install and offer to run it after explicit approval:
 
 ```bash
-npx -y impeccable@latest install --scope=project -y
+npx -y impeccable@latest install --scope=project --providers=pi,opencode,codex,claude -y
 ```
 
 The CLI requires Node.js 22.18.0 or later. If `check` reports that Impeccable is not installed in the project, recommend the install command above. After installation, reload the agent and run `/impeccable init` (Codex: `$impeccable init`). Provider-specific skills and hooks are managed by the official installer.
