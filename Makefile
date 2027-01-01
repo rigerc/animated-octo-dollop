@@ -45,4 +45,3 @@ beads-check:
 worktree-manual:
 	@test -n "$(SLUG)" || { echo "Usage: make worktree-manual SLUG=my-feature"; exit 1; }
 	git worktree add -b codex/$(SLUG) ../$(notdir $(CURDIR))-$(SLUG) origin/main
-
