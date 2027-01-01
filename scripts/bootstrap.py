@@ -30,7 +30,8 @@ CORE_PATHS = (
 )
 
 REQUIRED_FILES = (
-    "AGENTS.md", "CLAUDE.md", "Makefile", "t3.json", "opencode.json",
+    "AGENTS.md", "CLAUDE.md", ".gitignore", ".pre-commit-config.yaml",
+    "Makefile", "t3.json", "opencode.json", ".github/pull_request_template.md",
     ".codex/hooks.json", ".opencode/plugins/agent-guard.ts",
     ".claude/settings.json", ".pi/extensions/agent-guard.ts",
     ".agents/agents/reviewer.md", ".agents/skills/feature-worktree/SKILL.md",
@@ -119,6 +120,13 @@ def bootstrap_project(*, target: Path, project_name: str | None = None,
     target_root.mkdir(parents=True, exist_ok=True)
     marker = target_root / HARNESS_MARKER
     if if_needed and marker.is_file():
+        if target_root == starter:
+            missing = [rel for rel in REQUIRED_FILES if not (starter / rel).is_file()]
+            if missing:
+                raise FileNotFoundError(
+                    "The harness marker exists, but required project assets are missing: "
+                    + ", ".join(missing)
+                )
         return [], []
 
     copied: list[str] = []
