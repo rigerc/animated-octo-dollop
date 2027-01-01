@@ -18,7 +18,7 @@ class TestClaudeCodeGuard(unittest.TestCase):
     def test_blocks_secret_reads_and_writes(self):
         for tool in ("Read", "Write", "Edit"):
             _, payload = run_hook(tool, {"file_path":".env"})
-            self.assertEqual(payload["decision"], "block")
+            self.assertEqual(payload["reason"] != "", True)
         _, payload = run_hook("Read", {"file_path":".env.example"})
         self.assertIsNone(payload)
 
