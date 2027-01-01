@@ -39,6 +39,19 @@ Place area-specific rules in directory-level `AGENTS.md` files (loaded automatic
 - **Shared Beads workspace:** linked Git worktrees in the same repository normally use the primary repository's shared `.beads` workspace. Initialize once from the primary checkout; do not run `bd init` per worktree or create per-worktree databases by default. `BEADS_DIR`, `.beads/redirect`, and a worktree-local database with metadata can override discovery, so inspect workspace selection before changing configuration or cleaning up unexpected `.beads` directories.
 - **Dolt synchronization:** local linked worktrees share issue state directly; they do not need `bd dolt pull/push` merely because a worktree was created. Use `bd dolt pull` / `bd dolt push` for configured cross-clone or cross-machine synchronization, and synchronize frequently for genuine multi-writer workflows. Coordinate issue ownership to prevent duplicate work.
 
+## Beads startup and initialization (all agents)
+
+At session start, use the output from `scripts/beads_startup.py` as the workspace status. If the `bd` CLI is installed but the repository has no initialized Beads workspace, proactively tell the user and recommend `bd init --prefix <project-slug>` from the primary checkout. Offer to run it on the user's behalf; run it only after explicit user approval, then run `bd prime`. Never initialize automatically or from a linked worktree. If `bd` is missing, explain that the CLI must be installed first. If workspace metadata exists but the probe fails, or the probe output is malformed, treat the state as unknown and diagnose it; do not recommend `bd init` as a repair for a detection/runtime error.
+
+## Impeccable design tooling (all agents)
+
+- For frontend/UI work, check whether the project contains an `.impeccable/` directory. If present, run `npx -y impeccable@latest check` at startup. This is read-only: it reports whether the project has an Impeccable skill installation and whether updates are available; it does not install or update. If it reports that Impeccable is not installed, recommend the install command below.
+- If `.impeccable/` is absent and UI work is relevant, explain the benefit and recommend `npx -y impeccable@latest install --scope=project --providers=pi,opencode,codex,claude -y`. Offer to run it, but execute only after explicit user approval.
+- Do not add a harness-owned Impeccable skill, wrapper, or custom detector. The official installer owns provider-specific integration and its skill/hooks.
+- After installation, reload/restart the coding tool if required, then run `/impeccable init` (Codex: `$impeccable init`) with user participation. Enable automatic checks only after explaining hook/trust requirements and receiving approval (`/impeccable hooks on`).
+- The Impeccable CLI contract specifies Node.js 22.18.0 or later. Check `node --version` if the CLI cannot run.
+- See https://impeccable.style/docs/cli/ for the official CLI reference.
+
 ## 5. Review, PR Threads & Quality Gates
 
 - Run every applicable gate from `.agents/skills/quality-gates/SKILL.md` (or `make check`) before opening a PR or declaring work done.

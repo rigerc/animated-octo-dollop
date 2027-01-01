@@ -37,6 +37,12 @@
             "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/beads_startup.py\" --root \"$(git rev-parse --show-toplevel)\" --codex-hook SessionStart",
             "statusMessage": "Loading Beads context",
             "type": "command"
+          },
+          {
+            "command": "if [ -d .impeccable ]; then out=$(npx -y impeccable@latest check 2>&1); status=$?; printf '%s\\n' \"$out\"; case \"$out\" in *\"Impeccable is not installed in this project.\"*) printf '%s\\n' \"For UI work, suggest: npx -y impeccable@latest install --scope=project --providers=pi,opencode,codex,claude -y (run only after user approval).\";; esac; exit \"$status\"; else echo 'Impeccable is not detected (.impeccable/ is absent). For UI work, suggest npx -y impeccable@latest install --scope=project --providers=pi,opencode,codex,claude -y; run only after user approval.'; fi",
+            "statusMessage": "Checking Impeccable design tooling",
+            "type": "command",
+            "timeout": 30
           }
         ],
         "matcher": "startup|resume|clear"
