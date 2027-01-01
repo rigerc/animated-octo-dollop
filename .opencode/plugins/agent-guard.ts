@@ -8,7 +8,7 @@ type GuardResult = { allowed: boolean; reason?: string }
 function isLinkedWorktree(root: string): boolean {
   const gitDir = spawnSync("git", ["rev-parse", "--git-dir"], { cwd: root, encoding: "utf8" })
   const commonDir = spawnSync("git", ["rev-parse", "--git-common-dir"], { cwd: root, encoding: "utf8" })
-  if (gitDir.status !== 0 || commonDir.status !== 0) return false
+  if (gitDir.status !== 0 || commonDir.status !== 0) return true
   return resolve(root, gitDir.stdout.trim()) !== resolve(root, commonDir.stdout.trim())
 }
 
