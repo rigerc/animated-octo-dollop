@@ -38,7 +38,7 @@ REQUIRED_FILES = (
     "githooks/post-merge", "scripts/agent_guard.py",
     "scripts/claude_code_guard.py", "scripts/codex_pre_tool_use.py",
     "scripts/t3_worktree_setup.py", "scripts/post_merge_beads.py",
-    "scripts/guard_node_modules.py", "scripts/bootstrap.py",
+    "scripts/beads_startup.py", "scripts/guard_node_modules.py", "scripts/bootstrap.py",
 )
 
 EXECUTABLE_REL_PATHS = frozenset({
