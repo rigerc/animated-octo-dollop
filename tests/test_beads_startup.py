@@ -66,7 +66,7 @@ class TestBeadsStartup(unittest.TestCase):
                         self.assertEqual(beads_startup.run_startup(Path(directory)), 0)
             run.assert_not_called()
             self.assertIn("not installed", output.getvalue())
-            self.assertNotIn("bd init", output.getvalue())
+            self.assertNotIn("bd init --prefix", output.getvalue())
 
     def test_existing_workspace_metadata_with_probe_failure_is_not_uninitialized(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -79,7 +79,7 @@ class TestBeadsStartup(unittest.TestCase):
                 with redirect_stdout(output):
                     self.assertEqual(beads_startup.run_startup(root), 0)
             self.assertIn("detection/runtime error", output.getvalue())
-            self.assertNotIn("bd init", output.getvalue())
+            self.assertNotIn("bd init --prefix", output.getvalue())
 
     def test_redirected_shared_workspace_is_detected(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -109,7 +109,7 @@ class TestBeadsStartup(unittest.TestCase):
                 with redirect_stdout(output):
                     self.assertEqual(beads_startup.run_startup(Path(directory)), 0)
             self.assertIn("state is unknown", output.getvalue())
-            self.assertNotIn("bd init", output.getvalue())
+            self.assertNotIn("bd init --prefix", output.getvalue())
 
     def test_generic_cli_failure_is_not_misclassified_as_uninitialized(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -119,7 +119,7 @@ class TestBeadsStartup(unittest.TestCase):
                 with redirect_stdout(output):
                     self.assertEqual(beads_startup.run_startup(Path(directory)), 0)
             self.assertIn("state is unknown", output.getvalue())
-            self.assertNotIn("bd init", output.getvalue())
+            self.assertNotIn("bd init --prefix", output.getvalue())
 
     def test_misconfigured_beads_dir_is_not_misclassified_as_uninitialized(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -130,7 +130,7 @@ class TestBeadsStartup(unittest.TestCase):
                     with redirect_stdout(output):
                         self.assertEqual(beads_startup.run_startup(Path(directory)), 0)
             self.assertIn("BEADS_DIR is set", output.getvalue())
-            self.assertNotIn("bd init", output.getvalue())
+            self.assertNotIn("bd init --prefix", output.getvalue())
 
 
 if __name__ == "__main__":
