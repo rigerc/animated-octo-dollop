@@ -40,6 +40,11 @@ class TestClaudeCodeGuard(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertIn("nested worktree", result.stderr)
 
+    def test_invalid_hook_input_fails_closed(self):
+        result = subprocess.run([sys.executable, str(SCRIPT)], input="{", text=True, capture_output=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("failed closed", result.stderr)
+
     def test_allows_feature_push(self):
         self.assertEqual(run_hook("Bash", {"command": "git push origin feature/example"}).returncode, 0)
 
