@@ -22,7 +22,7 @@ Hard invariants:
 
 ## 3. Domain Rules (Source of Truth per Area)
 
-Place area-specific rules in directory-level `AGENTS.md` files (loaded automatically by Codex/OpenCode and using the shared `.agents/rules/*.md` references so text is never duplicated).
+Place area-specific rules in directory-level `AGENTS.md` files (loaded automatically by Codex/OpenCode and referenced from `CLAUDE.md` for Claude Code so text is never duplicated).
 
 ## 4. Branching, Worktrees & Runtime Safety
 
