@@ -41,7 +41,9 @@ export default Plugin.define({
     })
 
     const prime = spawnSync("bd", ["prime"], { cwd: root, encoding: "utf8" })
-    const beadsContext = prime.status === 0 ? prime.stdout.trim() : ""
+    const beadsContext = prime.status === 0
+      ? prime.stdout.trim()
+      : "Beads context could not be loaded. Verify that bd is installed and the shared workspace is initialized."
     if (beadsContext) {
       for (const kind of ["context", "compaction", "generate"] as const) {
         await ctx.session.hook(kind, (event) => {
