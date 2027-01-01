@@ -16,6 +16,12 @@ export default Plugin.define({
       throw new Error("Agent harness guard could not locate the Git root; refusing to load without policy enforcement.")
     }
     const root = rootResult.stdout.trim()
+    const bootstrap = spawnSync(process.env.PYTHON ?? "python3", [
+      resolve(root, "scripts/bootstrap.py"), "--target", root, "--if-needed",
+    ], { cwd: root, encoding: "utf8" })
+    if (bootstrap.error || bootstrap.status !== 0) {
+      throw new Error("Agent harness bootstrap failed: " + (bootstrap.stderr || bootstrap.error?.message || "unknown error"))
+    }
     const engine = resolve(root, "scripts/agent_guard.py")
 
     await ctx.tool.hook("execute.before", (event) => {
@@ -40,10 +46,10 @@ export default Plugin.define({
       if (!decision.allowed) throw new Error(decision.reason || "Tool call blocked by repository policy.")
     })
 
-    const prime = spawnSync("bd", ["prime"], { cwd: root, encoding: "utf8" })
-    const beadsContext = prime.status === 0
-      ? prime.stdout.trim()
-      : "Beads context could not be loaded. Verify that bd is installed and the shared workspace is initialized."
+    const beads = spawnSync(process.env.PYTHON ?? "python3", [
+      resolve(root, "scripts/beads_startup.py"), "--root", root,
+    ], { cwd: root, encoding: "utf8" })
+    const beadsContext = beads.stdout.trim() || beads.stderr.trim()
     if (beadsContext) {
       for (const kind of ["context", "compaction", "generate"] as const) {
         await ctx.session.hook(kind, (event) => {

@@ -17,12 +17,20 @@ export default function agentGuard(pi: ExtensionAPI) {
       throw new Error("Agent harness guard could not locate the Git root; refusing to start without policy enforcement.")
     }
     repositoryRoot = root.stdout.trim()
-    const prime = spawnSync("bd", ["prime"], { cwd: repositoryRoot, encoding: "utf8" })
-    beadsContext = prime.status === 0
-      ? prime.stdout.trim()
-      : "Beads context could not be loaded. Verify that bd is installed and the shared workspace is initialized."
-    if (prime.status !== 0 && ctx.hasUI) {
-      ctx.ui.notify("Beads context could not be loaded. Check that bd is installed and the shared workspace is initialized.", "warning")
+    const bootstrap = spawnSync(process.env.PYTHON ?? "python3", [
+      resolve(repositoryRoot, "scripts/bootstrap.py"),
+      "--target", repositoryRoot, "--if-needed",
+    ], { cwd: repositoryRoot, encoding: "utf8" })
+    if (bootstrap.error || bootstrap.status !== 0) {
+      throw new Error("Agent harness bootstrap failed: " + (bootstrap.stderr || bootstrap.error?.message || "unknown error"))
+    }
+    const beads = spawnSync(process.env.PYTHON ?? "python3", [
+      resolve(repositoryRoot, "scripts/beads_startup.py"),
+      "--root", repositoryRoot,
+    ], { cwd: repositoryRoot, encoding: "utf8" })
+    beadsContext = beads.stdout.trim() || beads.stderr.trim()
+    if (beadsContext && ctx.hasUI) {
+      ctx.ui.notify(beadsContext, "warning")
     }
   })
 

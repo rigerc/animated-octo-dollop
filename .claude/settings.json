@@ -5,7 +5,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bd prime",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/bootstrap.py\" --target \"$(git rev-parse --show-toplevel)\" --if-needed",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/beads_startup.py\" --root \"$(git rev-parse --show-toplevel)\"",
             "timeout": 10
           }
         ]
@@ -17,7 +22,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 scripts/claude_code_guard.py",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/claude_code_guard.py\"",
             "timeout": 10
           }
         ]
