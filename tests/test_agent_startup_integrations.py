@@ -27,7 +27,9 @@ class TestStartupIntegrations(unittest.TestCase):
     def test_opencode_uses_directory_detection_and_cli_check(self):
         source = (ROOT / ".opencode/plugins/agent-guard.ts").read_text()
         self.assertIn('isLinkedWorktree(root)', source)
-        self.assertIn('git rev-parse', source)
+        self.assertIn('rev-parse', source)
+        self.assertIn('--git-dir', source)
+        self.assertIn('--git-common-dir', source)
         self.assertIn('Do not recommend or run Impeccable installation here', source)
         self.assertIn('existsSync(resolve(root, ".impeccable"))', source)
         self.assertIn('["-y", "impeccable@latest", "check"]', source)
