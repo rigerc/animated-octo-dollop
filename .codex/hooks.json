@@ -28,6 +28,12 @@
       {
         "hooks": [
           {
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/bootstrap.py\" --target \"$(git rev-parse --show-toplevel)\" --if-needed",
+            "statusMessage": "Checking project agent harness",
+            "type": "command",
+            "timeout": 15
+          },
+          {
             "command": "bd codex-hook SessionStart",
             "statusMessage": "Loading Beads context",
             "type": "command"
