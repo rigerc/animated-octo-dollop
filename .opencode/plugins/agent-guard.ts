@@ -1,0 +1,53 @@
+import { spawnSync } from "node:child_process"
+import { resolve } from "node:path"
+import { Plugin } from "@opencode/plugin"
+
+type GuardResult = { allowed: boolean; reason?: string }
+
+export default Plugin.define({
+  id: "agent-harness-guard",
+  async setup(ctx) {
+    const projectDir = ctx.location.project?.directory ?? ctx.location.directory
+    const rootResult = spawnSync("git", ["rev-parse", "--show-toplevel"], {
+      cwd: projectDir,
+      encoding: "utf8",
+    })
+    if (rootResult.status !== 0) {
+      throw new Error("Agent harness guard could not locate the Git root; refusing to load without policy enforcement.")
+    }
+    const root = rootResult.stdout.trim()
+    const engine = resolve(root, "scripts/agent_guard.py")
+
+    await ctx.tool.hook("execute.before", (event) => {
+      const result = spawnSync(process.env.PYTHON ?? "python3", [engine], {
+        cwd: root,
+        encoding: "utf8",
+        input: JSON.stringify({
+          tool_name: event.tool,
+          tool_input: event.input,
+          cwd: root,
+        }),
+      })
+      if (result.error || result.status !== 0) {
+        throw new Error("Agent harness guard failed closed: " + (result.stderr || result.error?.message || "unknown error"))
+      }
+      let decision: GuardResult
+      try {
+        decision = JSON.parse(result.stdout) as GuardResult
+      } catch {
+        throw new Error("Agent harness guard returned an invalid decision; refusing the tool call.")
+      }
+      if (!decision.allowed) throw new Error(decision.reason || "Tool call blocked by repository policy.")
+    })
+
+    const prime = spawnSync("bd", ["prime"], { cwd: root, encoding: "utf8" })
+    const beadsContext = prime.status === 0 ? prime.stdout.trim() : ""
+    if (beadsContext) {
+      for (const kind of ["context", "compaction", "generate"] as const) {
+        await ctx.session.hook(kind, (event) => {
+          event.system.push({ type: "text", text: beadsContext })
+        })
+      }
+    }
+  },
+})
