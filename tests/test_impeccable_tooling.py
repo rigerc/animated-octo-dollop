@@ -61,6 +61,14 @@ class TestImpeccableTooling(unittest.TestCase):
                     self.assertEqual(impeccable_tooling.run_cli(Path(directory), ["install"]), 1)
             self.assertEqual(run.call_count, 1)
 
+    def test_user_scope_install_is_detected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            user_skill = Path(directory) / ".claude/skills/impeccable/SKILL.md"
+            user_skill.parent.mkdir(parents=True)
+            user_skill.write_text("name: impeccable")
+            with patch.object(impeccable_tooling.Path, "home", return_value=Path(directory)):
+                self.assertIn(str(user_skill) + " (user scope)", impeccable_tooling.installed(Path(directory) / "project"))
+
 
 if __name__ == "__main__":
     unittest.main()

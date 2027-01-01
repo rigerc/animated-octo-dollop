@@ -5,7 +5,7 @@ description: Use Impeccable for frontend design, UI iteration, design critique, 
 
 # Impeccable workflow
 
-Use this skill for frontend/UI implementation and review. Impeccable supports many coding agents; use the command syntax native to the active agent. Most agents invoke \`/impeccable\`; Codex uses \`$impeccable\`.
+Use this skill for frontend/UI implementation and review. Impeccable supports many coding agents; use the command syntax native to the active agent. Most agents invoke `/impeccable\`; Codex uses \`$impeccable\`.
 
 ## Check and install
 

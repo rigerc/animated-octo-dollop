@@ -24,7 +24,14 @@ SKILL_MARKERS = (
 
 
 def installed(root: Path) -> list[str]:
-    return [rel for rel in SKILL_MARKERS if (root / rel).is_file()]
+    found = [rel for rel in SKILL_MARKERS if (root / rel).is_file()]
+    # The official installer supports user-scope installs as well as project scope.
+    user_markers = (
+        Path.home() / ".claude/skills/impeccable/SKILL.md",
+        Path.home() / ".agents/skills/impeccable/SKILL.md",
+    )
+    found.extend(str(path) + " (user scope)" for path in user_markers if path.is_file())
+    return found
 
 
 def node_version(node: str) -> tuple[int, int, int] | None:
