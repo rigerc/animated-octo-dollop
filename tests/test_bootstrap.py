@@ -67,6 +67,18 @@ class TestBootstrap(unittest.TestCase):
             )
             self.assertEqual((copied_again, skipped_again), ([], []))
 
+    def test_existing_marker_does_not_hide_missing_harness_assets(self):
+        with tempfile.TemporaryDirectory() as source:
+            starter = self._starter(Path(source))
+            bootstrap.bootstrap_project(
+                target=starter, starter_root=starter, if_needed=True,
+            )
+            (starter / ".claude" / "settings.json").unlink()
+            with self.assertRaises(FileNotFoundError):
+                bootstrap.bootstrap_project(
+                    target=starter, starter_root=starter, if_needed=True,
+                )
+
     def test_self_bootstrap_fails_if_checked_in_assets_are_missing(self):
         with tempfile.TemporaryDirectory() as source:
             starter = Path(source)
