@@ -3,13 +3,15 @@ SHELL := /bin/bash
 PYTHON ?= $(shell [ -x ".venv/bin/python3" ] && echo ".venv/bin/python3" || echo python3)
 
 .DEFAULT_GOAL := help
-.PHONY: help check test-claude-guard test-scripts hygiene hooks beads-check worktree-manual
+.PHONY: help check test-claude-guard test-agent-guard test-agent-guards test-scripts hygiene hooks beads-check worktree-manual
 
 help:
 	@echo "Agent Harness Starter"
 	@echo ""
 	@echo "  make check         Run all harness tests and public-safety hygiene checks"
-	@echo "  make test-claude-guard    Run Claude Code guard unit tests"
+	@echo "  make test-claude-guard    Run Claude Code adapter tests"
+	@echo "  make test-agent-guard     Run shared multi-agent policy and adapter tests"
+	@echo "  make test-agent-guards    Run all native agent guard tests"
 	@echo "  make test-scripts  Run starter script unit tests (bootstrap, post-merge, guards)"
 	@echo "  make hygiene       Validate JSON, YAML frontmatter, rule includes, and privacy rules"
 	@echo "  make hooks         Activate repo git hooks (post-merge Beads reminder)"
@@ -19,13 +21,18 @@ help:
 test-claude-guard:
 	$(PYTHON) -m unittest discover -s tests -p 'test_claude_code_guard.py' -v
 
+test-agent-guard:
+	$(PYTHON) -m unittest discover -s tests -p 'test_agent_guard.py' -v
+
+test-agent-guards: test-claude-guard test-agent-guard
+
 test-scripts:
 	$(PYTHON) -m unittest discover -s tests -p 'test_*.py' -v
 
 hygiene:
 	$(PYTHON) scripts/check_public_hygiene.py
 
-check: test-claude-guard test-scripts hygiene
+check: test-agent-guards test-scripts hygiene
 
 hooks:
 	@git config core.hooksPath githooks
