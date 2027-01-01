@@ -15,10 +15,26 @@ if str(SCRIPTS_DIR) not in sys.path:
 import t3_worktree_setup  # noqa: E402
 
 
+def mark_linked_worktree(root: Path) -> None:
+    (root / ".git").write_text("gitdir: /tmp/example-worktree\n", encoding="utf-8")
+
+
 class TestT3WorktreeSetup(unittest.TestCase):
+    def test_skips_main_checkout_even_when_lockfile_exists(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".git").mkdir()
+            (root / "web").mkdir()
+            (root / "web" / "package.json").write_text("{}", encoding="utf-8")
+            (root / "web" / "package-lock.json").write_text("{}", encoding="utf-8")
+            runner = Mock()
+            self.assertEqual(t3_worktree_setup.setup_worktree(root, runner), 0)
+            runner.assert_not_called()
+
     def test_skips_projects_without_committed_npm_lockfiles(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+            mark_linked_worktree(root)
             (root / "web").mkdir()
             (root / "web" / "package.json").write_text("{}", encoding="utf-8")
             runner = Mock()
@@ -28,6 +44,7 @@ class TestT3WorktreeSetup(unittest.TestCase):
     def test_runs_npm_ci_only_for_locked_projects(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+            mark_linked_worktree(root)
             web = root / "web"
             web.mkdir()
             (web / "package.json").write_text("{}", encoding="utf-8")
@@ -40,9 +57,11 @@ class TestT3WorktreeSetup(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
             root = base / "worktree"
+            root.mkdir()
+            mark_linked_worktree(root)
             web = root / "web"
             other = base / "shared-node-modules"
-            web.mkdir(parents=True)
+            web.mkdir()
             other.mkdir()
             (web / "package.json").write_text("{}", encoding="utf-8")
             (web / "package-lock.json").write_text("{}", encoding="utf-8")
